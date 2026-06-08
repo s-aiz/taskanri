@@ -10,12 +10,20 @@ qt_standard_project_setup()
 
 qt_add_executable(apptaskanri
     main.cpp
+    src/model/TaskListModel.cpp
+    src/viewmodel/TaskViewModel.cpp
+    src/model/Task.h
+    src/model/TaskListModel.h
+    src/viewmodel/TaskViewModel.h
 )
 
 qt_add_qml_module(apptaskanri
     URI taskanri
     VERSION 1.0
-    QML_FILES Main.qml
+    QML_FILES
+        Main.qml
+        qml/components/TaskDialog.qml
+        qml/components/TaskItem.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
