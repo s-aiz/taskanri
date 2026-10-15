@@ -2,7 +2,11 @@
 
 TaskViewModel::TaskViewModel(QObject *parent)
     : QObject(parent)
-{}
+{
+    m_model.addTask({m_nextId++, "買い物リストを作る", false});
+    m_model.addTask({m_nextId++, "Qt Quickの画面を確認する", true});
+    m_model.addTask({m_nextId++, "タスク管理アプリを完成させる", false});
+}
 
 TaskListModel* TaskViewModel::model() {
     return &m_model;

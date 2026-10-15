@@ -4,26 +4,73 @@ import taskanri
 
 ApplicationWindow {
     visible: true
-    width: 400
-    height: 600
+    width: 600
+    height: 480
+    title: "タスク管理"
 
     Column {
         anchors.fill: parent
+        anchors.margins: 12
+        spacing: 8
 
         Button {
+            id: addButton
             text: "追加"
             onClicked: dialog.openCreate()
         }
 
+        Rectangle {
+            id: tableHeader
+            width: parent.width
+            height: 38
+            color: "#e5e7eb"
+
+            Row {
+                anchors.fill: parent
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                spacing: 6
+
+                Text {
+                    width: 36
+                    text: "ID"
+                    font.bold: true
+                    verticalAlignment: Text.AlignVCenter
+                }
+                Text {
+                    width: parent.width - 250
+                    text: "タスク"
+                    font.bold: true
+                    verticalAlignment: Text.AlignVCenter
+                }
+                Text {
+                    width: 80
+                    text: "状態"
+                    font.bold: true
+                    verticalAlignment: Text.AlignVCenter
+                }
+                Text {
+                    width: 112
+                    text: "操作"
+                    font.bold: true
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
+
         ListView {
-            anchors.fill: parent
+            width: parent.width
+            height: parent.height - addButton.height - tableHeader.height - 16
+            clip: true
+            spacing: 1
             model: taskVM.model
 
             delegate: TaskItem {
-                width: parent.width
+                width: ListView.view.width
 
                 title: model.title
                 taskId: model.id
+                completed: model.completed
                 rowIndex: index
 
                 onDeleteClicked: taskVM.deleteTask(taskId)
