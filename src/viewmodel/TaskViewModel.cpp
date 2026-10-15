@@ -3,17 +3,17 @@
 TaskViewModel::TaskViewModel(QObject *parent)
     : QObject(parent)
 {
-    m_model.addTask({m_nextId++, "買い物リストを作る", false});
-    m_model.addTask({m_nextId++, "Qt Quickの画面を確認する", true});
-    m_model.addTask({m_nextId++, "タスク管理アプリを完成させる", false});
+    m_model.addTask({m_nextId++, "買い物リストを作る", false, QDate::currentDate().addDays(2)});
+    m_model.addTask({m_nextId++, "Qt Quickの画面を確認する", true, QDate::currentDate().addDays(5)});
+    m_model.addTask({m_nextId++, "タスク管理アプリを完成させる", false, QDate::currentDate().addDays(10)});
 }
 
 TaskListModel* TaskViewModel::model() {
     return &m_model;
 }
 
-void TaskViewModel::addTask(QString title) {
-    Task t { m_nextId++, title, false };
+void TaskViewModel::addTask(QString title, QString deadline) {
+    Task t { m_nextId++, title, false, QDate::fromString(deadline, Qt::ISODate) };
     m_model.addTask(t);
 }
 
@@ -41,11 +41,18 @@ QString TaskViewModel::editingTitle() const {
     return m_model.getTask(m_editingRow).title;
 }
 
-void TaskViewModel::applyEdit(QString title) {
+QString TaskViewModel::editingDeadline() const {
+    if (m_editingRow < 0) return "";
+    const QDate deadline = m_model.getTask(m_editingRow).deadline;
+    return deadline.isValid() ? deadline.toString(Qt::ISODate) : QString();
+}
+
+void TaskViewModel::applyEdit(QString title, QString deadline) {
     if (m_editingRow < 0) return;
 
     Task t = m_model.getTask(m_editingRow);
     t.title = title;
+    t.deadline = QDate::fromString(deadline, Qt::ISODate);
 
     m_model.updateTask(t);
     m_editingRow = -1;

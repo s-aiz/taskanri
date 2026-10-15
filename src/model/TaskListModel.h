@@ -11,7 +11,8 @@ public:
     enum Roles {
         IdRole = Qt::UserRole + 1,
         TitleRole,
-        CompletedRole
+        CompletedRole,
+        DeadlineRole
     };
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;

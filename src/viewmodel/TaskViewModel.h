@@ -12,14 +12,15 @@ public:
 
     TaskListModel* model();
 
-    Q_INVOKABLE void addTask(QString title);
+    Q_INVOKABLE void addTask(QString title, QString deadline);
     Q_INVOKABLE void deleteTask(int id);
     Q_INVOKABLE void setTaskCompleted(int id, bool completed);
 
     Q_INVOKABLE void startEdit(int row);
-    Q_INVOKABLE void applyEdit(QString title);
+    Q_INVOKABLE void applyEdit(QString title, QString deadline);
 
     Q_INVOKABLE QString editingTitle() const;
+    Q_INVOKABLE QString editingDeadline() const;
 
 private:
     TaskListModel m_model;

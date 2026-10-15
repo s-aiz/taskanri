@@ -38,8 +38,14 @@ ApplicationWindow {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: parent.width - 278
+                    width: parent.width - 390
                     text: "タスク"
+                    font.bold: true
+                    verticalAlignment: Text.AlignVCenter
+                }
+                Text {
+                    width: 110
+                    text: "期限"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -70,6 +76,7 @@ ApplicationWindow {
 
                 title: model.title
                 taskId: model.id
+                deadline: model.deadline
                 completed: model.completed
                 rowIndex: index
 
@@ -78,7 +85,7 @@ ApplicationWindow {
 
                 onEditClicked: {
                     taskVM.startEdit(rowIndex)
-                    dialog.openEdit(taskVM.editingTitle())
+                    dialog.openEdit(taskVM.editingTitle(), taskVM.editingDeadline())
                 }
             }
         }
@@ -87,11 +94,11 @@ ApplicationWindow {
     TaskDialog {
         id: dialog
 
-        onSubmit: {
+        onSubmit: (taskTitle, taskDeadline) => {
             if (editing) {
-                taskVM.applyEdit(text)
+                taskVM.applyEdit(taskTitle, taskDeadline)
             } else {
-                taskVM.addTask(text)
+                taskVM.addTask(taskTitle, taskDeadline)
             }
         }
     }

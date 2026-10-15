@@ -4,6 +4,7 @@ import QtQuick.Controls
 Rectangle {
     property string title
     property int taskId
+    property string deadline
     property bool completed: false
     property int rowIndex
 
@@ -26,9 +27,14 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            width: parent.width - 278
+            width: parent.width - 390
             text: title
             elide: Text.ElideRight
+            verticalAlignment: Text.AlignVCenter
+        }
+        Text {
+            width: 110
+            text: deadline.length > 0 ? deadline : "なし"
             verticalAlignment: Text.AlignVCenter
         }
         CheckBox {

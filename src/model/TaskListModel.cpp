@@ -15,6 +15,7 @@ QVariant TaskListModel::data(const QModelIndex &index, int role) const {
     case IdRole: return task.id;
     case TitleRole: return task.title;
     case CompletedRole: return task.completed;
+    case DeadlineRole: return task.deadline.isValid() ? task.deadline.toString(Qt::ISODate) : QString();
     }
     return {};
 }
@@ -23,7 +24,8 @@ QHash<int, QByteArray> TaskListModel::roleNames() const {
     return {
         {IdRole, "id"},
         {TitleRole, "title"},
-        {CompletedRole, "completed"}
+        {CompletedRole, "completed"},
+        {DeadlineRole, "deadline"}
     };
 }
 
