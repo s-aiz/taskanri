@@ -4,7 +4,7 @@ project(taskanri VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Quick)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Quick Sql)
 
 qt_standard_project_setup()
 
@@ -12,9 +12,11 @@ qt_add_executable(apptaskanri
     main.cpp
     src/model/TaskListModel.cpp
     src/viewmodel/TaskViewModel.cpp
+    src/repository/TaskRepository.cpp
     src/model/Task.h
     src/model/TaskListModel.h
     src/viewmodel/TaskViewModel.h
+    src/repository/TaskRepository.h
 )
 
 qt_add_qml_module(apptaskanri
@@ -38,7 +40,7 @@ set_target_properties(apptaskanri PROPERTIES
 )
 
 target_link_libraries(apptaskanri
-    PRIVATE Qt6::Quick
+    PRIVATE Qt6::Quick Qt6::Sql
 )
 
 include(GNUInstallDirs)

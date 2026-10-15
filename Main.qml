@@ -19,6 +19,15 @@ ApplicationWindow {
             onClicked: dialog.openCreate()
         }
 
+        Text {
+            id: errorLabel
+            width: parent.width
+            text: taskVM.errorMessage
+            color: "#b91c1c"
+            wrapMode: Text.Wrap
+            visible: text.length > 0
+        }
+
         Rectangle {
             id: tableHeader
             width: parent.width
@@ -66,7 +75,7 @@ ApplicationWindow {
 
         ListView {
             width: parent.width
-            height: parent.height - addButton.height - tableHeader.height - 16
+            height: parent.height - addButton.height - errorLabel.height - tableHeader.height - 24
             clip: true
             spacing: 1
             model: taskVM.model

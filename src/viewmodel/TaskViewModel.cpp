@@ -3,9 +3,35 @@
 TaskViewModel::TaskViewModel(QObject *parent)
     : QObject(parent)
 {
-    m_model.addTask({m_nextId++, "買い物リストを作る", false, QDate::currentDate().addDays(2)});
-    m_model.addTask({m_nextId++, "Qt Quickの画面を確認する", true, QDate::currentDate().addDays(5)});
-    m_model.addTask({m_nextId++, "タスク管理アプリを完成させる", false, QDate::currentDate().addDays(10)});
+    bool isNewDatabase = false;
+    QString error;
+    if (!m_repository.initialize(&isNewDatabase, &error)) {
+        setErrorMessage(error);
+        return;
+    }
+
+    if (isNewDatabase) {
+        QList<Task> sampleTasks = {
+            {0, "買い物リストを作る", false, QDate::currentDate().addDays(2)},
+            {0, "Qt Quickの画面を確認する", true, QDate::currentDate().addDays(5)},
+            {0, "タスク管理アプリを完成させる", false, QDate::currentDate().addDays(10)}
+        };
+        for (Task &task : sampleTasks) {
+            if (!m_repository.insertTask(task, &error)) {
+                setErrorMessage(error);
+                return;
+            }
+        }
+    }
+
+    QList<Task> tasks;
+    if (!m_repository.loadTasks(tasks, &error)) {
+        setErrorMessage(error);
+        return;
+    }
+    for (const Task &task : tasks) {
+        m_model.addTask(task);
+    }
 }
 
 TaskListModel* TaskViewModel::model() {
@@ -13,12 +39,24 @@ TaskListModel* TaskViewModel::model() {
 }
 
 void TaskViewModel::addTask(QString title, QString deadline) {
-    Task t { m_nextId++, title, false, QDate::fromString(deadline, Qt::ISODate) };
-    m_model.addTask(t);
+    Task task { 0, title, false, QDate::fromString(deadline, Qt::ISODate) };
+    QString error;
+    if (!m_repository.insertTask(task, &error)) {
+        setErrorMessage(error);
+        return;
+    }
+    m_model.addTask(task);
+    setErrorMessage(QString());
 }
 
 void TaskViewModel::deleteTask(int id) {
+    QString error;
+    if (!m_repository.removeTask(id, &error)) {
+        setErrorMessage(error);
+        return;
+    }
     m_model.removeTask(id);
+    setErrorMessage(QString());
 }
 
 void TaskViewModel::setTaskCompleted(int id, bool completed) {
@@ -26,7 +64,13 @@ void TaskViewModel::setTaskCompleted(int id, bool completed) {
         Task task = m_model.getTask(row);
         if (task.id == id) {
             task.completed = completed;
+            QString error;
+            if (!m_repository.updateTask(task, &error)) {
+                setErrorMessage(error);
+                return;
+            }
             m_model.updateTask(task);
+            setErrorMessage(QString());
             return;
         }
     }
@@ -54,6 +98,22 @@ void TaskViewModel::applyEdit(QString title, QString deadline) {
     t.title = title;
     t.deadline = QDate::fromString(deadline, Qt::ISODate);
 
+    QString error;
+    if (!m_repository.updateTask(t, &error)) {
+        setErrorMessage(error);
+        return;
+    }
     m_model.updateTask(t);
     m_editingRow = -1;
+    setErrorMessage(QString());
+}
+
+QString TaskViewModel::errorMessage() const {
+    return m_errorMessage;
+}
+
+void TaskViewModel::setErrorMessage(const QString &message) {
+    if (m_errorMessage == message) return;
+    m_errorMessage = message;
+    emit errorMessageChanged();
 }
