@@ -28,6 +28,34 @@ ApplicationWindow {
             visible: text.length > 0
         }
 
+        Row {
+            id: sortControls
+            property bool ascending: true
+            width: parent.width
+            spacing: 8
+
+            Text {
+                height: sortBox.height
+                text: "並び順"
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            ComboBox {
+                id: sortBox
+                model: ["期限順", "ID順", "タイトル順"]
+                currentIndex: 0
+                onActivated: taskVM.sortTasks(currentIndex, sortControls.ascending)
+            }
+
+            Button {
+                text: sortControls.ascending ? "昇順 ↑" : "降順 ↓"
+                onClicked: {
+                    sortControls.ascending = !sortControls.ascending
+                    taskVM.sortTasks(sortBox.currentIndex, sortControls.ascending)
+                }
+            }
+        }
+
         Rectangle {
             id: tableHeader
             width: parent.width
@@ -75,7 +103,7 @@ ApplicationWindow {
 
         ListView {
             width: parent.width
-            height: parent.height - addButton.height - errorLabel.height - tableHeader.height - 24
+            height: parent.height - addButton.height - errorLabel.height - sortControls.height - tableHeader.height - 32
             clip: true
             spacing: 1
             model: taskVM.model

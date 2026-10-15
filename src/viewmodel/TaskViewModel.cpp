@@ -32,6 +32,7 @@ TaskViewModel::TaskViewModel(QObject *parent)
     for (const Task &task : tasks) {
         m_model.addTask(task);
     }
+    m_model.sortTasks(m_sortOrder, m_sortAscending);
 }
 
 TaskListModel* TaskViewModel::model() {
@@ -46,6 +47,7 @@ void TaskViewModel::addTask(QString title, QString deadline) {
         return;
     }
     m_model.addTask(task);
+    m_model.sortTasks(m_sortOrder, m_sortAscending);
     setErrorMessage(QString());
 }
 
@@ -76,6 +78,13 @@ void TaskViewModel::setTaskCompleted(int id, bool completed) {
     }
 }
 
+void TaskViewModel::sortTasks(int sortOrder, bool ascending) {
+    if (sortOrder < 0 || sortOrder > 2) return;
+    m_sortOrder = sortOrder;
+    m_sortAscending = ascending;
+    m_model.sortTasks(m_sortOrder, m_sortAscending);
+}
+
 void TaskViewModel::startEdit(int row) {
     m_editingRow = row;
 }
@@ -104,6 +113,7 @@ void TaskViewModel::applyEdit(QString title, QString deadline) {
         return;
     }
     m_model.updateTask(t);
+    m_model.sortTasks(m_sortOrder, m_sortAscending);
     m_editingRow = -1;
     setErrorMessage(QString());
 }

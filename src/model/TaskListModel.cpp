@@ -1,4 +1,5 @@
 #include "TaskListModel.h"
+#include <algorithm>
 
 TaskListModel::TaskListModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -54,6 +55,31 @@ void TaskListModel::updateTask(const Task& task) {
             return;
         }
     }
+}
+
+void TaskListModel::sortTasks(int sortOrder, bool ascending) {
+    if (sortOrder < 0 || sortOrder > 2) return;
+
+    beginResetModel();
+    std::stable_sort(m_tasks.begin(), m_tasks.end(), [sortOrder, ascending](const Task &left, const Task &right) {
+        if (sortOrder == 1) {
+            return ascending ? left.id < right.id : left.id > right.id;
+        }
+        if (sortOrder == 2) {
+            const int titleOrder = QString::compare(left.title, right.title, Qt::CaseInsensitive);
+            if (titleOrder == 0) return left.id < right.id;
+            return ascending ? titleOrder < 0 : titleOrder > 0;
+        }
+
+        if (left.deadline.isValid() != right.deadline.isValid()) {
+            return left.deadline.isValid();
+        }
+        if (left.deadline != right.deadline) {
+            return ascending ? left.deadline < right.deadline : left.deadline > right.deadline;
+        }
+        return left.id < right.id;
+    });
+    endResetModel();
 }
 
 Task TaskListModel::getTask(int row) const {

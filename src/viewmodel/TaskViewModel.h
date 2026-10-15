@@ -17,6 +17,7 @@ public:
     Q_INVOKABLE void addTask(QString title, QString deadline);
     Q_INVOKABLE void deleteTask(int id);
     Q_INVOKABLE void setTaskCompleted(int id, bool completed);
+    Q_INVOKABLE void sortTasks(int sortOrder, bool ascending);
 
     Q_INVOKABLE void startEdit(int row);
     Q_INVOKABLE void applyEdit(QString title, QString deadline);
@@ -34,5 +35,7 @@ private:
     TaskRepository m_repository;
     TaskListModel m_model;
     int m_editingRow = -1;
+    int m_sortOrder = 0;
+    bool m_sortAscending = true;
     QString m_errorMessage;
 };

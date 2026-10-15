@@ -22,6 +22,7 @@ public:
     void addTask(const Task& task);
     void updateTask(const Task& task);
     void removeTask(int id);
+    void sortTasks(int sortOrder, bool ascending);
     Task getTask(int row) const;
 
 private:
