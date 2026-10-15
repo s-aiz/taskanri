@@ -9,6 +9,7 @@ Rectangle {
 
     signal deleteClicked
     signal editClicked
+    signal completionToggled(int id, bool isCompleted)
 
     height: 44
     color: rowIndex % 2 === 0 ? "#ffffff" : "#f8fafc"
@@ -25,16 +26,16 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            width: parent.width - 250
+            width: parent.width - 278
             text: title
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
         }
-        Text {
-            width: 80
-            text: completed ? "完了" : "未完了"
-            color: completed ? "#15803d" : "#475569"
-            verticalAlignment: Text.AlignVCenter
+        CheckBox {
+            width: 108
+            checked: completed
+            text: checked ? "完了" : "未完了"
+            onToggled: completionToggled(taskId, checked)
         }
         Button {
             width: 53

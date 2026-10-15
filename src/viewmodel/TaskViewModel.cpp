@@ -21,6 +21,17 @@ void TaskViewModel::deleteTask(int id) {
     m_model.removeTask(id);
 }
 
+void TaskViewModel::setTaskCompleted(int id, bool completed) {
+    for (int row = 0; row < m_model.rowCount(); ++row) {
+        Task task = m_model.getTask(row);
+        if (task.id == id) {
+            task.completed = completed;
+            m_model.updateTask(task);
+            return;
+        }
+    }
+}
+
 void TaskViewModel::startEdit(int row) {
     m_editingRow = row;
 }

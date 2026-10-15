@@ -38,13 +38,13 @@ ApplicationWindow {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: parent.width - 250
+                    width: parent.width - 278
                     text: "タスク"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: 80
+                    width: 108
                     text: "状態"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
@@ -74,6 +74,7 @@ ApplicationWindow {
                 rowIndex: index
 
                 onDeleteClicked: taskVM.deleteTask(taskId)
+                onCompletionToggled: (id, isCompleted) => taskVM.setTaskCompleted(id, isCompleted)
 
                 onEditClicked: {
                     taskVM.startEdit(rowIndex)

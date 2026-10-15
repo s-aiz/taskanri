@@ -14,6 +14,7 @@ public:
 
     Q_INVOKABLE void addTask(QString title);
     Q_INVOKABLE void deleteTask(int id);
+    Q_INVOKABLE void setTaskCompleted(int id, bool completed);
 
     Q_INVOKABLE void startEdit(int row);
     Q_INVOKABLE void applyEdit(QString title);
