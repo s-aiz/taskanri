@@ -2,18 +2,30 @@ import QtQuick
 import QtQuick.Controls
 
 Rectangle {
+    id: root
+
     property string title
     property int taskId
     property string deadline
     property bool completed: false
     property int rowIndex
+    property int celebrationTrigger: 0
+    property real checkScale: 1
 
     signal deleteClicked
     signal editClicked
     signal completionToggled(int id, bool isCompleted)
 
     height: 44
-    color: rowIndex % 2 === 0 ? "#ffffff" : "#f8fafc"
+    color: completed ? "#edfcf3" : rowIndex % 2 === 0 ? "#ffffff" : "#f8fafc"
+
+    Behavior on color {
+        ColorAnimation { duration: 220 }
+    }
+
+    Behavior on checkScale {
+        SpringAnimation { spring: 4; damping: 0.28 }
+    }
 
     Row {
         anchors.fill: parent
@@ -30,6 +42,8 @@ Rectangle {
             width: parent.width - 390
             text: title
             elide: Text.ElideRight
+            color: completed ? "#64748b" : "#172554"
+            font.strikeout: completed
             verticalAlignment: Text.AlignVCenter
         }
         Text {
@@ -38,10 +52,24 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         CheckBox {
+            id: checkBox
             width: 108
             checked: completed
             text: checked ? "完了" : "未完了"
-            onToggled: completionToggled(taskId, checked)
+            transform: Scale {
+                origin.x: checkBox.width / 2
+                origin.y: checkBox.height / 2
+                xScale: root.checkScale
+                yScale: root.checkScale
+            }
+            onClicked: {
+                completionToggled(taskId, checked)
+                if (checked) {
+                    root.celebrationTrigger += 1
+                    root.checkScale = 1.32
+                    celebrationTimer.restart()
+                }
+            }
         }
         Button {
             width: 53
@@ -53,5 +81,81 @@ Rectangle {
             text: "削除"
             onClicked: deleteClicked()
         }
+    }
+
+    Item {
+        id: celebrationLayer
+        anchors.fill: parent
+        z: 2
+        clip: false
+
+        Repeater {
+            model: 9
+
+            delegate: Rectangle {
+                id: confetti
+                property real angle: index * 40 * Math.PI / 180
+                property point origin: checkBox.mapToItem(root, checkBox.width / 2, checkBox.height / 2)
+                property real distance: 24 + (index % 3) * 8
+
+                width: index % 3 === 0 ? 7 : 5
+                height: index % 3 === 0 ? 7 : 9
+                radius: index % 3 === 0 ? 4 : 1
+                color: ["#f97316", "#eab308", "#06b6d4", "#ec4899", "#84cc16"][index % 5]
+                x: origin.x - width / 2
+                y: origin.y - height / 2
+                opacity: 0
+
+                Connections {
+                    target: root
+                    function onCelebrationTriggerChanged() {
+                        if (root.celebrationTrigger === 0) return
+                        confetti.x = confetti.origin.x - confetti.width / 2
+                        confetti.y = confetti.origin.y - confetti.height / 2
+                        confetti.rotation = 0
+                        confetti.opacity = 1
+                        burst.restart()
+                    }
+                }
+
+                ParallelAnimation {
+                    id: burst
+
+                    NumberAnimation {
+                        target: confetti
+                        property: "x"
+                        to: confetti.origin.x + Math.cos(confetti.angle) * confetti.distance - confetti.width / 2
+                        duration: 520
+                        easing.type: Easing.OutCubic
+                    }
+                    NumberAnimation {
+                        target: confetti
+                        property: "y"
+                        to: confetti.origin.y + Math.sin(confetti.angle) * confetti.distance - confetti.height / 2
+                        duration: 520
+                        easing.type: Easing.OutCubic
+                    }
+                    NumberAnimation {
+                        target: confetti
+                        property: "rotation"
+                        to: index % 2 === 0 ? 150 : -150
+                        duration: 520
+                    }
+                    NumberAnimation {
+                        target: confetti
+                        property: "opacity"
+                        to: 0
+                        duration: 520
+                        easing.type: Easing.InQuad
+                    }
+                }
+            }
+        }
+    }
+
+    Timer {
+        id: celebrationTimer
+        interval: 520
+        onTriggered: root.checkScale = 1
     }
 }
