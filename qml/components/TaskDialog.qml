@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Basic as Basic
 
-Dialog {
+Basic.Dialog {
     id: dlg
 
     property bool editing: false
@@ -13,6 +14,27 @@ Dialog {
     signal submit(string text, string deadline, int priority)
 
     title: editing ? "タスクを編集" : "タスクを追加"
+    modal: true
+    width: 380
+    padding: 20
+
+    header: Basic.Label {
+        text: dlg.title
+        leftPadding: 20
+        rightPadding: 20
+        topPadding: 18
+        bottomPadding: 8
+        color: "#183b2a"
+        font.pixelSize: 20
+        font.weight: Font.DemiBold
+    }
+
+    background: Rectangle {
+        color: "#ffffff"
+        radius: 10
+        border.color: "#d9e6dc"
+        border.width: 1
+    }
 
     function isValidDate(value) {
         if (value.length === 0)
@@ -33,43 +55,93 @@ Dialog {
                 && date.getUTCDate() === day
     }
 
-    Column {
-        width: 280
-        spacing: 10
-        padding: 10
+    contentItem: Column {
+        width: parent.width
+        spacing: 12
 
-        TextField {
+        Basic.TextField {
             id: input
             text: dlg.text
-            width: parent.width - 20
+            width: parent.width
+            height: 44
             placeholderText: "タスク名"
             onTextChanged: dlg.errorMessage = ""
         }
 
-        TextField {
+        Basic.TextField {
             id: deadlineInput
             text: dlg.deadline
-            width: parent.width - 20
+            width: parent.width
+            height: 44
             placeholderText: "期限 (YYYY-MM-DD、任意)"
             onTextChanged: dlg.errorMessage = ""
         }
 
-        ComboBox {
+        Basic.ComboBox {
             id: priorityInput
-            width: parent.width - 20
+            width: parent.width
+            height: 44
             model: ["なし", "★", "★★", "★★★"]
             currentIndex: dlg.priority
         }
 
         Text {
+            width: parent.width
             text: dlg.errorMessage
             color: "#b91c1c"
+            wrapMode: Text.Wrap
             visible: text.length > 0
         }
 
         Row {
-            Button {
-                text: "OK"
+            width: parent.width
+            spacing: 8
+
+            Item {
+                width: parent.width - 216
+                height: 1
+            }
+
+            Basic.Button {
+                id: cancelButton
+                width: 100
+                height: 42
+                text: "キャンセル"
+                contentItem: Text {
+                    text: cancelButton.text
+                    font: cancelButton.font
+                    color: "#476052"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: 6
+                    color: cancelButton.down ? "#e4ebe6" : cancelButton.hovered ? "#f0f4f1" : "#f7f9f7"
+                    border.color: "#d6e0d8"
+                    border.width: 1
+                }
+                onClicked: {
+                    dlg.close()
+                }
+            }
+
+            Basic.Button {
+                id: submitButton
+                width: 100
+                height: 42
+                text: "保存"
+                font.weight: Font.DemiBold
+                contentItem: Text {
+                    text: submitButton.text
+                    font: submitButton.font
+                    color: "#ffffff"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: 6
+                    color: submitButton.down ? "#2e6c46" : submitButton.hovered ? "#3f8057" : "#4b8b62"
+                }
                 onClicked: {
                     var dateText = deadlineInput.text.trim()
                     if (!dlg.isValidDate(dateText)) {
@@ -79,10 +151,6 @@ Dialog {
                     dlg.submit(input.text, dateText, priorityInput.currentIndex)
                     dlg.close()
                 }
-            }
-            Button {
-                text: "Cancel"
-                onClicked: dlg.close()
             }
         }
     }

@@ -50,31 +50,69 @@ ApplicationWindow {
             id: sortControls
             property bool ascending: true
             width: parent.width
-            height: controlsRow.implicitHeight
+            height: controlsRow.implicitHeight + 12
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 8
+                color: "#f4f8f4"
+                border.color: "#e1ebe2"
+                border.width: 1
+            }
 
             Row {
                 id: controlsRow
                 anchors.left: parent.left
+                anchors.leftMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
 
                 Text {
                     height: sortBox.height
                     text: "並び順"
+                    color: "#476052"
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
                     verticalAlignment: Text.AlignVCenter
                 }
 
-                ComboBox {
+                Basic.ComboBox {
                     id: sortBox
+                    width: 136
+                    height: 40
                     model: ["期限順", "ID順", "タイトル順", "優先度順"]
                     currentIndex: 0
+                    hoverEnabled: true
+                    background: Rectangle {
+                        radius: 6
+                        color: sortBox.hovered ? "#f7fbf7" : "#ffffff"
+                        border.color: sortBox.activeFocus ? "#6d9f7b" : "#d4e1d6"
+                        border.width: 1
+                    }
                     onActivated: taskVM.sortTasks(currentIndex, sortControls.ascending)
                 }
 
-                Button {
+                Basic.Button {
                     id: sortDirectionButton
-                    height: sortBox.height
+                    width: 96
+                    height: 40
                     text: sortControls.ascending ? "昇順 ↑" : "降順 ↓"
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    contentItem: Text {
+                        text: sortDirectionButton.text
+                        font: sortDirectionButton.font
+                        color: "#315b43"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: sortDirectionButton.down ? "#d7e9db"
+                              : sortDirectionButton.hovered ? "#eaf4ec" : "#ffffff"
+                        border.color: sortDirectionButton.activeFocus ? "#6d9f7b" : "#d4e1d6"
+                        border.width: 1
+                    }
                     onClicked: {
                         sortControls.ascending = !sortControls.ascending
                         taskVM.sortTasks(sortBox.currentIndex, sortControls.ascending)
@@ -84,12 +122,16 @@ ApplicationWindow {
                 Text {
                     height: filterBox.height
                     text: "表示"
+                    color: "#476052"
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
                     verticalAlignment: Text.AlignVCenter
                 }
 
-                ComboBox {
+                Basic.ComboBox {
                     id: filterBox
-                    height: sortBox.height
+                    width: 112
+                    height: 40
                     model: ListModel {
                         ListElement { label: "すべて"; value: 0 }
                         ListElement { label: "未完了"; value: 1 }
@@ -97,6 +139,13 @@ ApplicationWindow {
                     }
                     textRole: "label"
                     valueRole: "value"
+                    hoverEnabled: true
+                    background: Rectangle {
+                        radius: 6
+                        color: filterBox.hovered ? "#f7fbf7" : "#ffffff"
+                        border.color: filterBox.activeFocus ? "#6d9f7b" : "#d4e1d6"
+                        border.width: 1
+                    }
                     onActivated: taskVM.setFilterMode(currentValue)
                 }
             }
@@ -115,25 +164,29 @@ ApplicationWindow {
                 spacing: 6
 
                 Text {
-                    width: 32
+                    width: 36
+                    height: parent.height
                     text: "ID"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: parent.width - 412
+                    width: parent.width - 440
+                    height: parent.height
                     text: "タスク"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
                     width: 92
+                    height: parent.height
                     text: "期限"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
                     width: 68
+                    height: parent.height
                     text: "優先度"
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
@@ -141,14 +194,17 @@ ApplicationWindow {
                 }
                 Text {
                     width: 88
+                    height: parent.height
                     text: "状態"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: 102
+                    width: 126
+                    height: parent.height
                     text: "操作"
                     font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
             }

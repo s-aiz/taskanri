@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Basic as Basic
 
 Rectangle {
     id: root
@@ -36,11 +37,13 @@ Rectangle {
 
         Text {
             width: 36
+            height: parent.height
             text: taskId
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            width: parent.width - 412
+            width: parent.width - 440
+            height: parent.height
             text: title
             elide: Text.ElideRight
             color: completed ? "#64748b" : "#172554"
@@ -49,11 +52,13 @@ Rectangle {
         }
         Text {
             width: 92
+            height: parent.height
             text: deadline.length > 0 ? deadline : "なし"
             verticalAlignment: Text.AlignVCenter
         }
         Text {
             width: 68
+            height: parent.height
             text: ["なし", "★", "★★", "★★★"][priority]
             color: priority > 0 ? "#a16207" : "#64748b"
             horizontalAlignment: Text.AlignHCenter
@@ -62,6 +67,7 @@ Rectangle {
         CheckBox {
             id: checkBox
             width: 88
+            height: parent.height
             checked: completed
             text: checked ? "完了" : "未完了"
             transform: Scale {
@@ -79,14 +85,48 @@ Rectangle {
                 }
             }
         }
-        Button {
-            width: 48
+        Basic.Button {
+            id: editButton
+            width: 60
+            height: parent.height
             text: "編集"
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            contentItem: Text {
+                text: editButton.text
+                font: editButton.font
+                color: "#315b43"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+            background: Rectangle {
+                radius: 6
+                color: editButton.down ? "#d8e9dc" : editButton.hovered ? "#edf5ef" : "#f5f8f5"
+                border.color: "#ccd9ce"
+                border.width: 1
+            }
             onClicked: editClicked()
         }
-        Button {
-            width: 48
+        Basic.Button {
+            id: deleteButton
+            width: 60
+            height: parent.height
             text: "削除"
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            contentItem: Text {
+                text: deleteButton.text
+                font: deleteButton.font
+                color: "#a7443b"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+            background: Rectangle {
+                radius: 6
+                color: deleteButton.down ? "#f4dfdc" : deleteButton.hovered ? "#fbefed" : "#fff8f7"
+                border.color: "#ead1ce"
+                border.width: 1
+            }
             onClicked: deleteClicked()
         }
     }
