@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Basic as Basic
 import taskanri
 
 ApplicationWindow {
@@ -13,9 +14,26 @@ ApplicationWindow {
         anchors.margins: 12
         spacing: 8
 
-        Button {
+        Basic.Button {
             id: addButton
-            text: "追加"
+            text: "タスク追加"
+            width: 148
+            height: 48
+            font.pixelSize: 16
+            font.weight: Font.DemiBold
+            contentItem: Text {
+                text: addButton.text
+                font: addButton.font
+                color: "#245c3b"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+            background: Rectangle {
+                radius: 8
+                color: addButton.down ? "#c6e7ce" : addButton.hovered ? "#e0f1e4" : "#eaf5ec"
+                border.color: addButton.activeFocus ? "#4f8b63" : "#b7d9bf"
+                border.width: 1
+            }
             onClicked: dialog.openCreate()
         }
 
@@ -28,49 +46,59 @@ ApplicationWindow {
             visible: text.length > 0
         }
 
-        Row {
+        Item {
             id: sortControls
             property bool ascending: true
             width: parent.width
-            spacing: 8
+            height: controlsRow.implicitHeight
 
-            Text {
-                height: sortBox.height
-                text: "並び順"
-                verticalAlignment: Text.AlignVCenter
-            }
+            Row {
+                id: controlsRow
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
 
-            ComboBox {
-                id: sortBox
-                model: ["期限順", "ID順", "タイトル順"]
-                currentIndex: 0
-                onActivated: taskVM.sortTasks(currentIndex, sortControls.ascending)
-            }
-
-            Button {
-                text: sortControls.ascending ? "昇順 ↑" : "降順 ↓"
-                onClicked: {
-                    sortControls.ascending = !sortControls.ascending
-                    taskVM.sortTasks(sortBox.currentIndex, sortControls.ascending)
+                Text {
+                    height: sortBox.height
+                    text: "並び順"
+                    verticalAlignment: Text.AlignVCenter
                 }
-            }
 
-            Text {
-                height: filterBox.height
-                text: "表示"
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            ComboBox {
-                id: filterBox
-                model: ListModel {
-                    ListElement { label: "すべて"; value: 0 }
-                    ListElement { label: "未完了"; value: 1 }
-                    ListElement { label: "完了"; value: 2 }
+                ComboBox {
+                    id: sortBox
+                    model: ["期限順", "ID順", "タイトル順"]
+                    currentIndex: 0
+                    onActivated: taskVM.sortTasks(currentIndex, sortControls.ascending)
                 }
-                textRole: "label"
-                valueRole: "value"
-                onActivated: taskVM.setFilterMode(currentValue)
+
+                Button {
+                    id: sortDirectionButton
+                    height: sortBox.height
+                    text: sortControls.ascending ? "昇順 ↑" : "降順 ↓"
+                    onClicked: {
+                        sortControls.ascending = !sortControls.ascending
+                        taskVM.sortTasks(sortBox.currentIndex, sortControls.ascending)
+                    }
+                }
+
+                Text {
+                    height: filterBox.height
+                    text: "表示"
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                ComboBox {
+                    id: filterBox
+                    height: sortBox.height
+                    model: ListModel {
+                        ListElement { label: "すべて"; value: 0 }
+                        ListElement { label: "未完了"; value: 1 }
+                        ListElement { label: "完了"; value: 2 }
+                    }
+                    textRole: "label"
+                    valueRole: "value"
+                    onActivated: taskVM.setFilterMode(currentValue)
+                }
             }
         }
 
