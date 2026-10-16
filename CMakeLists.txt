@@ -11,10 +11,12 @@ qt_standard_project_setup()
 qt_add_executable(apptaskanri
     main.cpp
     src/model/TaskListModel.cpp
+    src/model/TaskFilterProxyModel.cpp
     src/viewmodel/TaskViewModel.cpp
     src/repository/TaskRepository.cpp
     src/model/Task.h
     src/model/TaskListModel.h
+    src/model/TaskFilterProxyModel.h
     src/viewmodel/TaskViewModel.h
     src/repository/TaskRepository.h
 )

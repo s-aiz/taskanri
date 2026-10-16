@@ -54,6 +54,24 @@ ApplicationWindow {
                     taskVM.sortTasks(sortBox.currentIndex, sortControls.ascending)
                 }
             }
+
+            Text {
+                height: filterBox.height
+                text: "表示"
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            ComboBox {
+                id: filterBox
+                model: ListModel {
+                    ListElement { label: "すべて"; value: 0 }
+                    ListElement { label: "未完了"; value: 1 }
+                    ListElement { label: "完了"; value: 2 }
+                }
+                textRole: "label"
+                valueRole: "value"
+                onActivated: taskVM.setFilterMode(currentValue)
+            }
         }
 
         Rectangle {
@@ -121,7 +139,7 @@ ApplicationWindow {
                 onCompletionToggled: (id, isCompleted) => taskVM.setTaskCompleted(id, isCompleted)
 
                 onEditClicked: {
-                    taskVM.startEdit(rowIndex)
+                    taskVM.startEdit(taskId)
                     dialog.openEdit(taskVM.editingTitle(), taskVM.editingDeadline())
                 }
             }

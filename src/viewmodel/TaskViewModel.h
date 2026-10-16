@@ -1,25 +1,27 @@
 #pragma once
 #include <QObject>
+#include "../model/TaskFilterProxyModel.h"
 #include "../model/TaskListModel.h"
 #include "../repository/TaskRepository.h"
 
 class TaskViewModel : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(TaskListModel* model READ model CONSTANT)
+    Q_PROPERTY(TaskFilterProxyModel* model READ model CONSTANT)
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY errorMessageChanged)
 
 public:
     explicit TaskViewModel(QObject *parent = nullptr);
 
-    TaskListModel* model();
+    TaskFilterProxyModel* model();
 
     Q_INVOKABLE void addTask(QString title, QString deadline);
     Q_INVOKABLE void deleteTask(int id);
     Q_INVOKABLE void setTaskCompleted(int id, bool completed);
     Q_INVOKABLE void sortTasks(int sortOrder, bool ascending);
+    Q_INVOKABLE void setFilterMode(int filterMode);
 
-    Q_INVOKABLE void startEdit(int row);
+    Q_INVOKABLE void startEdit(int taskId);
     Q_INVOKABLE void applyEdit(QString title, QString deadline);
 
     Q_INVOKABLE QString editingTitle() const;
@@ -34,7 +36,8 @@ private:
 
     TaskRepository m_repository;
     TaskListModel m_model;
-    int m_editingRow = -1;
+    TaskFilterProxyModel m_filteredModel;
+    int m_editingTaskId = -1;
     int m_sortOrder = 0;
     bool m_sortAscending = true;
     QString m_errorMessage;

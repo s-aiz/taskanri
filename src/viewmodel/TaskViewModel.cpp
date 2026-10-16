@@ -3,6 +3,8 @@
 TaskViewModel::TaskViewModel(QObject *parent)
     : QObject(parent)
 {
+    m_filteredModel.setSourceModel(&m_model);
+
     bool isNewDatabase = false;
     QString error;
     if (!m_repository.initialize(&isNewDatabase, &error)) {
@@ -35,8 +37,8 @@ TaskViewModel::TaskViewModel(QObject *parent)
     m_model.sortTasks(m_sortOrder, m_sortAscending);
 }
 
-TaskListModel* TaskViewModel::model() {
-    return &m_model;
+TaskFilterProxyModel* TaskViewModel::model() {
+    return &m_filteredModel;
 }
 
 void TaskViewModel::addTask(QString title, QString deadline) {
@@ -85,36 +87,61 @@ void TaskViewModel::sortTasks(int sortOrder, bool ascending) {
     m_model.sortTasks(m_sortOrder, m_sortAscending);
 }
 
-void TaskViewModel::startEdit(int row) {
-    m_editingRow = row;
+void TaskViewModel::setFilterMode(int filterMode) {
+    m_filteredModel.setFilterMode(filterMode);
+}
+
+void TaskViewModel::startEdit(int taskId) {
+    m_editingTaskId = -1;
+    for (int row = 0; row < m_model.rowCount(); ++row) {
+        if (m_model.getTask(row).id == taskId) {
+            m_editingTaskId = taskId;
+            return;
+        }
+    }
 }
 
 QString TaskViewModel::editingTitle() const {
-    if (m_editingRow < 0) return "";
-    return m_model.getTask(m_editingRow).title;
+    for (int row = 0; row < m_model.rowCount(); ++row) {
+        const Task task = m_model.getTask(row);
+        if (task.id == m_editingTaskId) return task.title;
+    }
+    return "";
 }
 
 QString TaskViewModel::editingDeadline() const {
-    if (m_editingRow < 0) return "";
-    const QDate deadline = m_model.getTask(m_editingRow).deadline;
-    return deadline.isValid() ? deadline.toString(Qt::ISODate) : QString();
+    for (int row = 0; row < m_model.rowCount(); ++row) {
+        const Task task = m_model.getTask(row);
+        if (task.id == m_editingTaskId) {
+            return task.deadline.isValid() ? task.deadline.toString(Qt::ISODate) : QString();
+        }
+    }
+    return "";
 }
 
 void TaskViewModel::applyEdit(QString title, QString deadline) {
-    if (m_editingRow < 0) return;
+    Task task;
+    bool found = false;
+    for (int row = 0; row < m_model.rowCount(); ++row) {
+        task = m_model.getTask(row);
+        if (task.id == m_editingTaskId) {
+            found = true;
+            break;
+        }
+    }
+    if (!found) return;
 
-    Task t = m_model.getTask(m_editingRow);
-    t.title = title;
-    t.deadline = QDate::fromString(deadline, Qt::ISODate);
+    task.title = title;
+    task.deadline = QDate::fromString(deadline, Qt::ISODate);
 
     QString error;
-    if (!m_repository.updateTask(t, &error)) {
+    if (!m_repository.updateTask(task, &error)) {
         setErrorMessage(error);
         return;
     }
-    m_model.updateTask(t);
+    m_model.updateTask(task);
     m_model.sortTasks(m_sortOrder, m_sortAscending);
-    m_editingRow = -1;
+    m_editingTaskId = -1;
     setErrorMessage(QString());
 }
 
