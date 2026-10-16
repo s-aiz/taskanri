@@ -7,6 +7,7 @@ Rectangle {
     property string title
     property int taskId
     property string deadline
+    property int priority: 0
     property bool completed: false
     property int rowIndex
     property int celebrationTrigger: 0
@@ -39,7 +40,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            width: parent.width - 390
+            width: parent.width - 412
             text: title
             elide: Text.ElideRight
             color: completed ? "#64748b" : "#172554"
@@ -47,13 +48,20 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            width: 110
+            width: 92
             text: deadline.length > 0 ? deadline : "なし"
+            verticalAlignment: Text.AlignVCenter
+        }
+        Text {
+            width: 68
+            text: ["なし", "★", "★★", "★★★"][priority]
+            color: priority > 0 ? "#a16207" : "#64748b"
+            horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
         CheckBox {
             id: checkBox
-            width: 108
+            width: 88
             checked: completed
             text: checked ? "完了" : "未完了"
             transform: Scale {
@@ -72,12 +80,12 @@ Rectangle {
             }
         }
         Button {
-            width: 53
+            width: 48
             text: "編集"
             onClicked: editClicked()
         }
         Button {
-            width: 53
+            width: 48
             text: "削除"
             onClicked: deleteClicked()
         }

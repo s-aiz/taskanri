@@ -7,4 +7,5 @@ struct Task {
     QString title;
     bool completed;
     QDate deadline;
+    int priority;
 };

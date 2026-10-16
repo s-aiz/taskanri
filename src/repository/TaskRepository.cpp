@@ -37,7 +37,7 @@ bool TaskRepository::initialize(bool *isNewDatabase, QString *error) {
     }
 
     const int schemaVersion = versionQuery.value(0).toInt();
-    if (schemaVersion > 1) {
+    if (schemaVersion > 2) {
         setError(error, "データベースのバージョンが新しいため、このアプリでは開けません。");
         return false;
     }
@@ -55,12 +55,33 @@ bool TaskRepository::initialize(bool *isNewDatabase, QString *error) {
             "id INTEGER PRIMARY KEY AUTOINCREMENT, "
             "title TEXT NOT NULL, "
             "completed INTEGER NOT NULL DEFAULT 0, "
-            "deadline TEXT NOT NULL DEFAULT ''"
+            "deadline TEXT NOT NULL DEFAULT '', "
+            "priority INTEGER NOT NULL DEFAULT 0 CHECK(priority BETWEEN 0 AND 3)"
             ")");
         QSqlQuery setVersion(m_database);
-        const bool versionSet = tableCreated && setVersion.exec("PRAGMA user_version = 1");
+        const bool versionSet = tableCreated && setVersion.exec("PRAGMA user_version = 2");
         if (!tableCreated || !versionSet || !m_database.commit()) {
             const QString message = !tableCreated ? createTable.lastError().text()
+                                  : !versionSet ? setVersion.lastError().text()
+                                                : m_database.lastError().text();
+            m_database.rollback();
+            setError(error, message);
+            return false;
+        }
+    } else if (schemaVersion == 1) {
+        if (!m_database.transaction()) {
+            setError(error, m_database.lastError().text());
+            return false;
+        }
+
+        QSqlQuery addPriority(m_database);
+        const bool columnAdded = addPriority.exec(
+            "ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 0 "
+            "CHECK(priority BETWEEN 0 AND 3)");
+        QSqlQuery setVersion(m_database);
+        const bool versionSet = columnAdded && setVersion.exec("PRAGMA user_version = 2");
+        if (!columnAdded || !versionSet || !m_database.commit()) {
+            const QString message = !columnAdded ? addPriority.lastError().text()
                                   : !versionSet ? setVersion.lastError().text()
                                                 : m_database.lastError().text();
             m_database.rollback();
@@ -74,7 +95,7 @@ bool TaskRepository::initialize(bool *isNewDatabase, QString *error) {
 
 bool TaskRepository::loadTasks(QList<Task> &tasks, QString *error) const {
     QSqlQuery query(m_database);
-    if (!query.exec("SELECT id, title, completed, deadline FROM tasks ORDER BY id")) {
+    if (!query.exec("SELECT id, title, completed, deadline, priority FROM tasks ORDER BY id")) {
         setError(error, query.lastError().text());
         return false;
     }
@@ -85,7 +106,8 @@ bool TaskRepository::loadTasks(QList<Task> &tasks, QString *error) const {
             query.value(0).toInt(),
             query.value(1).toString(),
             query.value(2).toBool(),
-            QDate::fromString(query.value(3).toString(), Qt::ISODate)
+            QDate::fromString(query.value(3).toString(), Qt::ISODate),
+            query.value(4).toInt()
         });
     }
     tasks = loadedTasks;
@@ -94,13 +116,14 @@ bool TaskRepository::loadTasks(QList<Task> &tasks, QString *error) const {
 
 bool TaskRepository::insertTask(Task &task, QString *error) {
     QSqlQuery query(m_database);
-    query.prepare("INSERT INTO tasks (title, completed, deadline) "
-                  "VALUES (:title, :completed, :deadline)");
+    query.prepare("INSERT INTO tasks (title, completed, deadline, priority) "
+                  "VALUES (:title, :completed, :deadline, :priority)");
     query.bindValue(":title", task.title);
     query.bindValue(":completed", task.completed);
     query.bindValue(":deadline", task.deadline.isValid()
                                       ? task.deadline.toString(Qt::ISODate)
                                       : QStringLiteral(""));
+    query.bindValue(":priority", task.priority);
     if (!query.exec()) {
         setError(error, query.lastError().text());
         return false;
@@ -112,12 +135,13 @@ bool TaskRepository::insertTask(Task &task, QString *error) {
 bool TaskRepository::updateTask(const Task &task, QString *error) {
     QSqlQuery query(m_database);
     query.prepare("UPDATE tasks SET title = :title, completed = :completed, "
-                  "deadline = :deadline WHERE id = :id");
+                  "deadline = :deadline, priority = :priority WHERE id = :id");
     query.bindValue(":title", task.title);
     query.bindValue(":completed", task.completed);
     query.bindValue(":deadline", task.deadline.isValid()
                                       ? task.deadline.toString(Qt::ISODate)
                                       : QStringLiteral(""));
+    query.bindValue(":priority", task.priority);
     query.bindValue(":id", task.id);
     if (!query.exec()) {
         setError(error, query.lastError().text());

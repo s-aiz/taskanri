@@ -66,7 +66,7 @@ ApplicationWindow {
 
                 ComboBox {
                     id: sortBox
-                    model: ["期限順", "ID順", "タイトル順"]
+                    model: ["期限順", "ID順", "タイトル順", "優先度順"]
                     currentIndex: 0
                     onActivated: taskVM.sortTasks(currentIndex, sortControls.ascending)
                 }
@@ -115,31 +115,38 @@ ApplicationWindow {
                 spacing: 6
 
                 Text {
-                    width: 36
+                    width: 32
                     text: "ID"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: parent.width - 390
+                    width: parent.width - 412
                     text: "タスク"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: 110
+                    width: 92
                     text: "期限"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: 108
+                    width: 68
+                    text: "優先度"
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                Text {
+                    width: 88
                     text: "状態"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: 112
+                    width: 102
                     text: "操作"
                     font.bold: true
                     verticalAlignment: Text.AlignVCenter
@@ -160,6 +167,7 @@ ApplicationWindow {
                 title: model.title
                 taskId: model.id
                 deadline: model.deadline
+                priority: model.priority
                 completed: model.completed
                 rowIndex: index
 
@@ -168,7 +176,7 @@ ApplicationWindow {
 
                 onEditClicked: {
                     taskVM.startEdit(taskId)
-                    dialog.openEdit(taskVM.editingTitle(), taskVM.editingDeadline())
+                    dialog.openEdit(taskVM.editingTitle(), taskVM.editingDeadline(), taskVM.editingPriority())
                 }
             }
         }
@@ -177,11 +185,11 @@ ApplicationWindow {
     TaskDialog {
         id: dialog
 
-        onSubmit: (taskTitle, taskDeadline) => {
+        onSubmit: (taskTitle, taskDeadline, taskPriority) => {
             if (editing) {
-                taskVM.applyEdit(taskTitle, taskDeadline)
+                taskVM.applyEdit(taskTitle, taskDeadline, taskPriority)
             } else {
-                taskVM.addTask(taskTitle, taskDeadline)
+                taskVM.addTask(taskTitle, taskDeadline, taskPriority)
             }
         }
     }

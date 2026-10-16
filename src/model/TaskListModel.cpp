@@ -17,6 +17,7 @@ QVariant TaskListModel::data(const QModelIndex &index, int role) const {
     case TitleRole: return task.title;
     case CompletedRole: return task.completed;
     case DeadlineRole: return task.deadline.isValid() ? task.deadline.toString(Qt::ISODate) : QString();
+    case PriorityRole: return task.priority;
     }
     return {};
 }
@@ -26,7 +27,8 @@ QHash<int, QByteArray> TaskListModel::roleNames() const {
         {IdRole, "id"},
         {TitleRole, "title"},
         {CompletedRole, "completed"},
-        {DeadlineRole, "deadline"}
+        {DeadlineRole, "deadline"},
+        {PriorityRole, "priority"}
     };
 }
 
@@ -58,7 +60,7 @@ void TaskListModel::updateTask(const Task& task) {
 }
 
 void TaskListModel::sortTasks(int sortOrder, bool ascending) {
-    if (sortOrder < 0 || sortOrder > 2) return;
+    if (sortOrder < 0 || sortOrder > 3) return;
 
     beginResetModel();
     std::stable_sort(m_tasks.begin(), m_tasks.end(), [sortOrder, ascending](const Task &left, const Task &right) {
@@ -69,6 +71,12 @@ void TaskListModel::sortTasks(int sortOrder, bool ascending) {
             const int titleOrder = QString::compare(left.title, right.title, Qt::CaseInsensitive);
             if (titleOrder == 0) return left.id < right.id;
             return ascending ? titleOrder < 0 : titleOrder > 0;
+        }
+        if (sortOrder == 3) {
+            if (left.priority != right.priority) {
+                return ascending ? left.priority < right.priority : left.priority > right.priority;
+            }
+            return left.id < right.id;
         }
 
         if (left.deadline.isValid() != right.deadline.isValid()) {

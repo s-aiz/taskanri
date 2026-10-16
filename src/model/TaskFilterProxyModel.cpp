@@ -1,5 +1,6 @@
 #include "TaskFilterProxyModel.h"
 #include "TaskListModel.h"
+#include <QtGlobal>
 
 TaskFilterProxyModel::TaskFilterProxyModel(QObject *parent)
     : QSortFilterProxyModel(parent)
@@ -10,8 +11,17 @@ TaskFilterProxyModel::TaskFilterProxyModel(QObject *parent)
 void TaskFilterProxyModel::setFilterMode(int filterMode) {
     if (filterMode < AllTasks || filterMode > CompletedTasks) return;
 
-    m_filterMode = static_cast<FilterMode>(filterMode);
+    const FilterMode newMode = static_cast<FilterMode>(filterMode);
+    if (m_filterMode == newMode) return;
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+    beginFilterChange();
+    m_filterMode = newMode;
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+#else
+    m_filterMode = newMode;
     invalidateFilter();
+#endif
 }
 
 bool TaskFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourceParent) const {

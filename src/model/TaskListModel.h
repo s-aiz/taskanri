@@ -12,7 +12,8 @@ public:
         IdRole = Qt::UserRole + 1,
         TitleRole,
         CompletedRole,
-        DeadlineRole
+        DeadlineRole,
+        PriorityRole
     };
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;

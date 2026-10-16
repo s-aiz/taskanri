@@ -7,9 +7,10 @@ Dialog {
     property bool editing: false
     property string text: ""
     property string deadline: ""
+    property int priority: 0
     property string errorMessage: ""
 
-    signal submit(string text, string deadline)
+    signal submit(string text, string deadline, int priority)
 
     title: editing ? "タスクを編集" : "タスクを追加"
 
@@ -53,6 +54,13 @@ Dialog {
             onTextChanged: dlg.errorMessage = ""
         }
 
+        ComboBox {
+            id: priorityInput
+            width: parent.width - 20
+            model: ["なし", "★", "★★", "★★★"]
+            currentIndex: dlg.priority
+        }
+
         Text {
             text: dlg.errorMessage
             color: "#b91c1c"
@@ -68,7 +76,7 @@ Dialog {
                         dlg.errorMessage = "期限はYYYY-MM-DD形式で入力してください"
                         return
                     }
-                    dlg.submit(input.text, dateText)
+                    dlg.submit(input.text, dateText, priorityInput.currentIndex)
                     dlg.close()
                 }
             }
@@ -83,19 +91,23 @@ Dialog {
         editing = false
         text = ""
         deadline = ""
+        priority = 0
         errorMessage = ""
         input.text = ""
         deadlineInput.text = ""
+        priorityInput.currentIndex = 0
         open()
     }
 
-    function openEdit(t, d) {
+    function openEdit(t, d, p) {
         editing = true
         text = t
         deadline = d
+        priority = p
         errorMessage = ""
         input.text = t
         deadlineInput.text = d
+        priorityInput.currentIndex = p
         open()
     }
 }

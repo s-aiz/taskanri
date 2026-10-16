@@ -14,9 +14,9 @@ TaskViewModel::TaskViewModel(QObject *parent)
 
     if (isNewDatabase) {
         QList<Task> sampleTasks = {
-            {0, "買い物リストを作る", false, QDate::currentDate().addDays(2)},
-            {0, "Qt Quickの画面を確認する", true, QDate::currentDate().addDays(5)},
-            {0, "タスク管理アプリを完成させる", false, QDate::currentDate().addDays(10)}
+            {0, "買い物リストを作る", false, QDate::currentDate().addDays(2), 1},
+            {0, "Qt Quickの画面を確認する", true, QDate::currentDate().addDays(5), 3},
+            {0, "タスク管理アプリを完成させる", false, QDate::currentDate().addDays(10), 2}
         };
         for (Task &task : sampleTasks) {
             if (!m_repository.insertTask(task, &error)) {
@@ -41,8 +41,9 @@ TaskFilterProxyModel* TaskViewModel::model() {
     return &m_filteredModel;
 }
 
-void TaskViewModel::addTask(QString title, QString deadline) {
-    Task task { 0, title, false, QDate::fromString(deadline, Qt::ISODate) };
+void TaskViewModel::addTask(QString title, QString deadline, int priority) {
+    if (priority < 0 || priority > 3) return;
+    Task task { 0, title, false, QDate::fromString(deadline, Qt::ISODate), priority };
     QString error;
     if (!m_repository.insertTask(task, &error)) {
         setErrorMessage(error);
@@ -81,7 +82,7 @@ void TaskViewModel::setTaskCompleted(int id, bool completed) {
 }
 
 void TaskViewModel::sortTasks(int sortOrder, bool ascending) {
-    if (sortOrder < 0 || sortOrder > 2) return;
+    if (sortOrder < 0 || sortOrder > 3) return;
     m_sortOrder = sortOrder;
     m_sortAscending = ascending;
     m_model.sortTasks(m_sortOrder, m_sortAscending);
@@ -119,7 +120,17 @@ QString TaskViewModel::editingDeadline() const {
     return "";
 }
 
-void TaskViewModel::applyEdit(QString title, QString deadline) {
+int TaskViewModel::editingPriority() const {
+    for (int row = 0; row < m_model.rowCount(); ++row) {
+        const Task task = m_model.getTask(row);
+        if (task.id == m_editingTaskId) return task.priority;
+    }
+    return 0;
+}
+
+void TaskViewModel::applyEdit(QString title, QString deadline, int priority) {
+    if (priority < 0 || priority > 3) return;
+
     Task task;
     bool found = false;
     for (int row = 0; row < m_model.rowCount(); ++row) {
@@ -133,6 +144,7 @@ void TaskViewModel::applyEdit(QString title, QString deadline) {
 
     task.title = title;
     task.deadline = QDate::fromString(deadline, Qt::ISODate);
+    task.priority = priority;
 
     QString error;
     if (!m_repository.updateTask(task, &error)) {
