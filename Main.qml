@@ -89,6 +89,20 @@ ApplicationWindow {
                         border.color: sortBox.activeFocus ? "#6d9f7b" : "#d4e1d6"
                         border.width: 1
                     }
+                    delegate: Basic.ItemDelegate {
+                        id: sortOption
+                        width: sortBox.width
+                        highlighted: sortBox.highlightedIndex === index
+                        contentItem: Text {
+                            text: modelData
+                            color: "#244530"
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            color: sortOption.highlighted || sortOption.hovered ? "#e3f1e6" : "#ffffff"
+                        }
+                    }
                     onActivated: taskVM.sortTasks(currentIndex, sortControls.ascending)
                 }
 
@@ -145,6 +159,20 @@ ApplicationWindow {
                         color: filterBox.hovered ? "#f7fbf7" : "#ffffff"
                         border.color: filterBox.activeFocus ? "#6d9f7b" : "#d4e1d6"
                         border.width: 1
+                    }
+                    delegate: Basic.ItemDelegate {
+                        id: filterOption
+                        width: filterBox.width
+                        highlighted: filterBox.highlightedIndex === index
+                        contentItem: Text {
+                            text: model.label
+                            color: "#244530"
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            color: filterOption.highlighted || filterOption.hovered ? "#e3f1e6" : "#ffffff"
+                        }
                     }
                     onActivated: taskVM.setFilterMode(currentValue)
                 }

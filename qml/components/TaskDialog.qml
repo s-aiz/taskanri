@@ -83,6 +83,27 @@ Basic.Dialog {
             height: 44
             model: ["なし", "★", "★★", "★★★"]
             currentIndex: dlg.priority
+            hoverEnabled: true
+            background: Rectangle {
+                radius: 6
+                color: priorityInput.hovered ? "#f7fbf7" : "#ffffff"
+                border.color: priorityInput.activeFocus ? "#6d9f7b" : "#d4e1d6"
+                border.width: 1
+            }
+            delegate: Basic.ItemDelegate {
+                id: priorityOption
+                width: priorityInput.width
+                highlighted: priorityInput.highlightedIndex === index
+                contentItem: Text {
+                    text: modelData
+                    color: "#244530"
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: priorityOption.highlighted || priorityOption.hovered ? "#e3f1e6" : "#ffffff"
+                }
+            }
         }
 
         Text {
