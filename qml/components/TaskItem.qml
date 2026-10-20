@@ -11,6 +11,15 @@ Rectangle {
     property int priority: 0
     property bool completed: false
     property int rowIndex
+    readonly property bool deadlineUrgent: {
+        if (completed || deadline.length === 0) return false
+
+        var parts = deadline.split("-")
+        var dueDate = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+        var today = new Date()
+        var todayDate = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+        return dueDate - todayDate <= 86400000
+    }
     property int celebrationTrigger: 0
     property real checkScale: 1
 
@@ -19,7 +28,9 @@ Rectangle {
     signal completionToggled(int id, bool isCompleted)
 
     height: 44
-    color: completed ? "#edfcf3" : rowIndex % 2 === 0 ? "#ffffff" : "#f8fafc"
+        color: completed ? "#edfcf3"
+            : deadlineUrgent ? "#fff1ed"
+            : rowIndex % 2 === 0 ? "#ffffff" : "#f8fafc"
 
     Behavior on color {
         ColorAnimation { duration: 220 }
@@ -54,6 +65,8 @@ Rectangle {
             width: 92
             height: parent.height
             text: deadline.length > 0 ? deadline : "なし"
+            color: deadlineUrgent ? "#b42318" : "#334155"
+            font.bold: deadlineUrgent
             verticalAlignment: Text.AlignVCenter
         }
         Text {
