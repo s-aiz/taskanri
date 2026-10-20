@@ -24,15 +24,13 @@ ApplicationWindow {
             contentItem: Text {
                 text: addButton.text
                 font: addButton.font
-                color: "#245c3b"
+                color: "#ffffff"
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
             background: Rectangle {
                 radius: 8
-                color: addButton.down ? "#c6e7ce" : addButton.hovered ? "#e0f1e4" : "#eaf5ec"
-                border.color: addButton.activeFocus ? "#4f8b63" : "#b7d9bf"
-                border.width: 1
+                color: addButton.down ? "#2e6c46" : addButton.hovered ? "#3f8057" : "#4b8b62"
             }
             onClicked: dialog.openCreate()
         }
