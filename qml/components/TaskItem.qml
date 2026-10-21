@@ -53,7 +53,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            width: parent.width - 440
+            width: parent.width - 348
             height: parent.height
             text: title
             elide: Text.ElideRight
@@ -64,7 +64,7 @@ Rectangle {
         Text {
             width: 92
             height: parent.height
-            text: deadline.length > 0 ? deadline : "なし"
+            text: deadline.length > 0 ? deadline : "-"
             color: deadlineUrgent ? "#b42318" : "#334155"
             font.bold: deadlineUrgent
             verticalAlignment: Text.AlignVCenter
@@ -72,22 +72,48 @@ Rectangle {
         Text {
             width: 68
             height: parent.height
-            text: ["なし", "★", "★★", "★★★"][priority]
+            text: ["-", "★", "★★", "★★★"][priority]
             color: priority > 0 ? "#a16207" : "#64748b"
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
-        CheckBox {
+        Basic.CheckBox {
             id: checkBox
-            width: 88
+            width: 44
             height: parent.height
             checked: completed
-            text: checked ? "完了" : "未完了"
-            transform: Scale {
-                origin.x: checkBox.width / 2
-                origin.y: checkBox.height / 2
-                xScale: root.checkScale
-                yScale: root.checkScale
+            Accessible.name: checked ? "完了" : "未完了"
+            padding: 0
+            indicator: Rectangle {
+                id: checkIndicator
+                width: 22
+                height: 22
+                x: (checkBox.width - width) / 2
+                y: (checkBox.height - height) / 2
+                radius: 6
+                color: checkBox.checked ? "#4b8b62" : checkBox.hovered ? "#f4f8f4" : "#ffffff"
+                border.color: checkBox.checked ? "#4b8b62" : "#9bb6a1"
+                border.width: 1.5
+
+                Behavior on color {
+                    ColorAnimation { duration: 140 }
+                }
+
+                transform: Scale {
+                    origin.x: checkIndicator.width / 2
+                    origin.y: checkIndicator.height / 2
+                    xScale: root.checkScale
+                    yScale: root.checkScale
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "✓"
+                    color: "#ffffff"
+                    font.pixelSize: 16
+                    font.weight: Font.Bold
+                    visible: checkBox.checked
+                }
             }
             onClicked: {
                 completionToggled(taskId, checked)
@@ -98,49 +124,55 @@ Rectangle {
                 }
             }
         }
-        Basic.Button {
-            id: editButton
-            width: 60
+        Item {
+            width: 36
             height: parent.height
-            text: "編集"
-            font.pixelSize: 12
-            font.weight: Font.DemiBold
-            contentItem: Text {
-                text: editButton.text
-                font: editButton.font
-                color: "#315b43"
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            Basic.Button {
+                id: editButton
+                anchors.centerIn: parent
+                width: 36
+                height: 36
+                Accessible.name: "編集"
+                contentItem: Image {
+                    source: "../assets/icons/edit.svg"
+                    width: 18
+                    height: 18
+                    sourceSize: Qt.size(36, 36)
+                    fillMode: Image.PreserveAspectFit
+                    anchors.centerIn: parent
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: editButton.down ? "#dce9df"
+                          : editButton.hovered || editButton.activeFocus ? "#edf4ef" : "transparent"
+                }
+                onClicked: editClicked()
             }
-            background: Rectangle {
-                radius: 6
-                color: editButton.down ? "#d8e9dc" : editButton.hovered ? "#edf5ef" : "#f5f8f5"
-                border.color: "#ccd9ce"
-                border.width: 1
-            }
-            onClicked: editClicked()
         }
-        Basic.Button {
-            id: deleteButton
-            width: 60
+        Item {
+            width: 36
             height: parent.height
-            text: "削除"
-            font.pixelSize: 12
-            font.weight: Font.DemiBold
-            contentItem: Text {
-                text: deleteButton.text
-                font: deleteButton.font
-                color: "#a7443b"
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            Basic.Button {
+                id: deleteButton
+                anchors.centerIn: parent
+                width: 36
+                height: 36
+                Accessible.name: "削除"
+                contentItem: Image {
+                    source: "../assets/icons/delete.svg"
+                    width: 18
+                    height: 18
+                    sourceSize: Qt.size(36, 36)
+                    fillMode: Image.PreserveAspectFit
+                    anchors.centerIn: parent
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: deleteButton.down ? "#f0dfe2"
+                          : deleteButton.hovered || deleteButton.activeFocus ? "#f8edef" : "transparent"
+                }
+                onClicked: deleteClicked()
             }
-            background: Rectangle {
-                radius: 6
-                color: deleteButton.down ? "#f4dfdc" : deleteButton.hovered ? "#fbefed" : "#fff8f7"
-                border.color: "#ead1ce"
-                border.width: 1
-            }
-            onClicked: deleteClicked()
         }
     }
 

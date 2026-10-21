@@ -116,16 +116,34 @@ Basic.Dialog {
             Basic.TextField {
                 id: deadlineInput
                 text: dlg.deadline
-                width: parent.width - 96
+                width: parent.width - 52
                 height: 44
                 readOnly: true
-                placeholderText: "期限を選択 (任意)"
+                placeholderText: "yyyy-mm-dd 期限 (任意)"
             }
 
             Basic.Button {
-                width: 88
+                id: calendarButton
+                width: 44
                 height: 44
-                text: "カレンダー"
+                Accessible.name: "カレンダーから期限を選択"
+                contentItem: Item {
+                    Image {
+                        anchors.centerIn: parent
+                        source: "../assets/icons/calendar.svg"
+                        width: 18
+                        height: 18
+                        sourceSize: Qt.size(36, 36)
+                        fillMode: Image.PreserveAspectFit
+                    }
+                }
+                background: Rectangle {
+                    radius: 6
+                    color: calendarButton.down ? "#dce9df"
+                          : calendarButton.hovered ? "#edf4ef" : "#f5f8f5"
+                    border.color: calendarButton.activeFocus ? "#91aa98" : "#ccd9ce"
+                    border.width: 1
+                }
                 onClicked: dlg.openCalendar()
             }
         }
@@ -134,7 +152,7 @@ Basic.Dialog {
             id: priorityInput
             width: parent.width
             height: 44
-            model: ["なし", "★", "★★", "★★★"]
+            model: ["-", "★", "★★", "★★★"]
             currentIndex: dlg.priority
             hoverEnabled: true
             background: Rectangle {
@@ -180,7 +198,7 @@ Basic.Dialog {
                 id: cancelButton
                 width: 100
                 height: 42
-                text: "キャンセル"
+                text: "Cancel"
                 contentItem: Text {
                     text: cancelButton.text
                     font: cancelButton.font
@@ -203,7 +221,7 @@ Basic.Dialog {
                 id: submitButton
                 width: 100
                 height: 42
-                text: "保存"
+                text: "OK"
                 font.weight: Font.DemiBold
                 contentItem: Text {
                     text: submitButton.text
