@@ -15,6 +15,15 @@ public:
         DeadlineRole,
         PriorityRole
     };
+    Q_ENUM(Roles)
+
+    enum SortOrder {
+        DeadlineOrder = 0,
+        IdOrder,
+        TitleOrder,
+        PriorityOrder
+    };
+    Q_ENUM(SortOrder)
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -23,8 +32,8 @@ public:
     void addTask(const Task& task);
     void updateTask(const Task& task);
     void removeTask(int id);
-    void sortTasks(int sortOrder, bool ascending);
-    Task getTask(int row) const;
+    void sortTasks(SortOrder sortOrder, bool ascending);
+    bool getTask(int row, Task &task) const;
 
 private:
     QList<Task> m_tasks;

@@ -244,7 +244,6 @@ Basic.Dialog {
                         return
                     }
                     dlg.submit(input.text, dateText, priorityInput.currentIndex)
-                    dlg.close()
                 }
             }
         }

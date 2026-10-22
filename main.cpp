@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -14,5 +15,9 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("taskVM", &vm);
 
     engine.loadFromModule("taskanri", "Main");
+    if (engine.rootObjects().isEmpty()) {
+        return EXIT_FAILURE;
+    }
+
     return app.exec();
 }

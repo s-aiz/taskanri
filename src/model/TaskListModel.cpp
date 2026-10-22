@@ -5,11 +5,17 @@ TaskListModel::TaskListModel(QObject *parent)
     : QAbstractListModel(parent)
 {}
 
-int TaskListModel::rowCount(const QModelIndex &) const {
+int TaskListModel::rowCount(const QModelIndex &parent) const {
+    if (parent.isValid()) return 0;
     return m_tasks.size();
 }
 
 QVariant TaskListModel::data(const QModelIndex &index, int role) const {
+    if (!index.isValid() || index.model() != this || index.column() != 0
+        || index.row() < 0 || index.row() >= m_tasks.size()) {
+        return {};
+    }
+
     const Task &task = m_tasks[index.row()];
 
     switch (role) {
@@ -59,20 +65,18 @@ void TaskListModel::updateTask(const Task& task) {
     }
 }
 
-void TaskListModel::sortTasks(int sortOrder, bool ascending) {
-    if (sortOrder < 0 || sortOrder > 3) return;
-
+void TaskListModel::sortTasks(SortOrder sortOrder, bool ascending) {
     beginResetModel();
     std::stable_sort(m_tasks.begin(), m_tasks.end(), [sortOrder, ascending](const Task &left, const Task &right) {
-        if (sortOrder == 1) {
+        if (sortOrder == IdOrder) {
             return ascending ? left.id < right.id : left.id > right.id;
         }
-        if (sortOrder == 2) {
+        if (sortOrder == TitleOrder) {
             const int titleOrder = QString::compare(left.title, right.title, Qt::CaseInsensitive);
             if (titleOrder == 0) return left.id < right.id;
             return ascending ? titleOrder < 0 : titleOrder > 0;
         }
-        if (sortOrder == 3) {
+        if (sortOrder == PriorityOrder) {
             if (left.priority != right.priority) {
                 return ascending ? left.priority < right.priority : left.priority > right.priority;
             }
@@ -90,6 +94,8 @@ void TaskListModel::sortTasks(int sortOrder, bool ascending) {
     endResetModel();
 }
 
-Task TaskListModel::getTask(int row) const {
-    return m_tasks[row];
+bool TaskListModel::getTask(int row, Task &task) const {
+    if (row < 0 || row >= m_tasks.size()) return false;
+    task = m_tasks.at(row);
+    return true;
 }

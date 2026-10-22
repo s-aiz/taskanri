@@ -88,7 +88,9 @@ ApplicationWindow {
                     id: sortBox
                     width: 136
                     height: 40
-                    model: ["期限順", "ID順", "タイトル順", "優先度順"]
+                    model: taskVM.sortOptions
+                    textRole: "label"
+                    valueRole: "value"
                     currentIndex: 0
                     hoverEnabled: true
                     background: Rectangle {
@@ -111,7 +113,7 @@ ApplicationWindow {
                             color: sortOption.highlighted || sortOption.hovered ? "#e3f1e6" : "#ffffff"
                         }
                     }
-                    onActivated: taskVM.sortTasks(currentIndex, sortControls.ascending)
+                    onActivated: taskVM.sortTasks(currentValue, sortControls.ascending)
                 }
 
                 Basic.Button {
@@ -137,7 +139,7 @@ ApplicationWindow {
                     }
                     onClicked: {
                         sortControls.ascending = !sortControls.ascending
-                        taskVM.sortTasks(sortBox.currentIndex, sortControls.ascending)
+                        taskVM.sortTasks(sortBox.currentValue, sortControls.ascending)
                     }
                 }
 
@@ -160,11 +162,7 @@ ApplicationWindow {
                     id: filterBox
                     width: 112
                     height: 40
-                    model: ListModel {
-                        ListElement { label: "すべて"; value: 0 }
-                        ListElement { label: "未完了"; value: 1 }
-                        ListElement { label: "完了"; value: 2 }
-                    }
+                    model: taskVM.filterOptions
                     textRole: "label"
                     valueRole: "value"
                     hoverEnabled: true
@@ -291,10 +289,14 @@ ApplicationWindow {
         id: dialog
 
         onSubmit: (taskTitle, taskDeadline, taskPriority) => {
-            if (editing) {
-                taskVM.applyEdit(taskTitle, taskDeadline, taskPriority)
+            const saved = editing
+                    ? taskVM.applyEdit(taskTitle, taskDeadline, taskPriority)
+                    : taskVM.addTask(taskTitle, taskDeadline, taskPriority)
+            if (saved) {
+                dialog.errorMessage = ""
+                dialog.close()
             } else {
-                taskVM.addTask(taskTitle, taskDeadline, taskPriority)
+                dialog.errorMessage = taskVM.errorMessage || "タスクを保存できませんでした。"
             }
         }
     }

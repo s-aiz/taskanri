@@ -1,4 +1,5 @@
 #include "TaskViewModel.h"
+#include <QVariantMap>
 
 TaskViewModel::TaskViewModel(QObject *parent)
     : QObject(parent)
@@ -41,17 +42,21 @@ TaskFilterProxyModel* TaskViewModel::model() {
     return &m_filteredModel;
 }
 
-void TaskViewModel::addTask(QString title, QString deadline, int priority) {
-    if (priority < 0 || priority > 3) return;
+bool TaskViewModel::addTask(QString title, QString deadline, int priority) {
+    if (priority < 0 || priority > 3) {
+        setErrorMessage("優先度が不正です。");
+        return false;
+    }
     Task task { 0, title, false, QDate::fromString(deadline, Qt::ISODate), priority };
     QString error;
     if (!m_repository.insertTask(task, &error)) {
         setErrorMessage(error);
-        return;
+        return false;
     }
     m_model.addTask(task);
     m_model.sortTasks(m_sortOrder, m_sortAscending);
     setErrorMessage(QString());
+    return true;
 }
 
 void TaskViewModel::deleteTask(int id) {
@@ -66,7 +71,8 @@ void TaskViewModel::deleteTask(int id) {
 
 void TaskViewModel::setTaskCompleted(int id, bool completed) {
     for (int row = 0; row < m_model.rowCount(); ++row) {
-        Task task = m_model.getTask(row);
+        Task task;
+        if (!m_model.getTask(row, task)) continue;
         if (task.id == id) {
             task.completed = completed;
             QString error;
@@ -82,20 +88,33 @@ void TaskViewModel::setTaskCompleted(int id, bool completed) {
 }
 
 void TaskViewModel::sortTasks(int sortOrder, bool ascending) {
-    if (sortOrder < 0 || sortOrder > 3) return;
-    m_sortOrder = sortOrder;
+    if (sortOrder < SortByDeadline || sortOrder > SortByPriority) return;
+    m_sortOrder = static_cast<TaskListModel::SortOrder>(sortOrder);
     m_sortAscending = ascending;
     m_model.sortTasks(m_sortOrder, m_sortAscending);
 }
 
 void TaskViewModel::setFilterMode(int filterMode) {
-    m_filteredModel.setFilterMode(filterMode);
+    switch (static_cast<FilterMode>(filterMode)) {
+    case ShowAllTasks:
+        m_filteredModel.setFilterMode(TaskFilterProxyModel::AllTasks);
+        break;
+    case ShowIncompleteTasks:
+        m_filteredModel.setFilterMode(TaskFilterProxyModel::IncompleteTasks);
+        break;
+    case ShowCompletedTasks:
+        m_filteredModel.setFilterMode(TaskFilterProxyModel::CompletedTasks);
+        break;
+    default:
+        break;
+    }
 }
 
 void TaskViewModel::startEdit(int taskId) {
     m_editingTaskId = -1;
     for (int row = 0; row < m_model.rowCount(); ++row) {
-        if (m_model.getTask(row).id == taskId) {
+        Task task;
+        if (m_model.getTask(row, task) && task.id == taskId) {
             m_editingTaskId = taskId;
             return;
         }
@@ -104,7 +123,8 @@ void TaskViewModel::startEdit(int taskId) {
 
 QString TaskViewModel::editingTitle() const {
     for (int row = 0; row < m_model.rowCount(); ++row) {
-        const Task task = m_model.getTask(row);
+        Task task;
+        if (!m_model.getTask(row, task)) continue;
         if (task.id == m_editingTaskId) return task.title;
     }
     return "";
@@ -112,7 +132,8 @@ QString TaskViewModel::editingTitle() const {
 
 QString TaskViewModel::editingDeadline() const {
     for (int row = 0; row < m_model.rowCount(); ++row) {
-        const Task task = m_model.getTask(row);
+        Task task;
+        if (!m_model.getTask(row, task)) continue;
         if (task.id == m_editingTaskId) {
             return task.deadline.isValid() ? task.deadline.toString(Qt::ISODate) : QString();
         }
@@ -122,25 +143,31 @@ QString TaskViewModel::editingDeadline() const {
 
 int TaskViewModel::editingPriority() const {
     for (int row = 0; row < m_model.rowCount(); ++row) {
-        const Task task = m_model.getTask(row);
+        Task task;
+        if (!m_model.getTask(row, task)) continue;
         if (task.id == m_editingTaskId) return task.priority;
     }
     return 0;
 }
 
-void TaskViewModel::applyEdit(QString title, QString deadline, int priority) {
-    if (priority < 0 || priority > 3) return;
+bool TaskViewModel::applyEdit(QString title, QString deadline, int priority) {
+    if (priority < 0 || priority > 3) {
+        setErrorMessage("優先度が不正です。");
+        return false;
+    }
 
     Task task;
     bool found = false;
     for (int row = 0; row < m_model.rowCount(); ++row) {
-        task = m_model.getTask(row);
-        if (task.id == m_editingTaskId) {
+        if (m_model.getTask(row, task) && task.id == m_editingTaskId) {
             found = true;
             break;
         }
     }
-    if (!found) return;
+    if (!found) {
+        setErrorMessage("編集対象のタスクが見つかりません。");
+        return false;
+    }
 
     task.title = title;
     task.deadline = QDate::fromString(deadline, Qt::ISODate);
@@ -149,16 +176,34 @@ void TaskViewModel::applyEdit(QString title, QString deadline, int priority) {
     QString error;
     if (!m_repository.updateTask(task, &error)) {
         setErrorMessage(error);
-        return;
+        return false;
     }
     m_model.updateTask(task);
     m_model.sortTasks(m_sortOrder, m_sortAscending);
     m_editingTaskId = -1;
     setErrorMessage(QString());
+    return true;
 }
 
 QString TaskViewModel::errorMessage() const {
     return m_errorMessage;
+}
+
+QVariantList TaskViewModel::sortOptions() const {
+    return {
+        QVariantMap{{"label", "期限順"}, {"value", SortByDeadline}},
+        QVariantMap{{"label", "ID順"}, {"value", SortById}},
+        QVariantMap{{"label", "タイトル順"}, {"value", SortByTitle}},
+        QVariantMap{{"label", "優先度順"}, {"value", SortByPriority}}
+    };
+}
+
+QVariantList TaskViewModel::filterOptions() const {
+    return {
+        QVariantMap{{"label", "すべて"}, {"value", ShowAllTasks}},
+        QVariantMap{{"label", "未完了"}, {"value", ShowIncompleteTasks}},
+        QVariantMap{{"label", "完了"}, {"value", ShowCompletedTasks}}
+    };
 }
 
 void TaskViewModel::setErrorMessage(const QString &message) {
