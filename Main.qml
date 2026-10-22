@@ -4,10 +4,13 @@ import QtQuick.Controls.Basic as Basic
 import taskanri
 
 ApplicationWindow {
+    id: appWindow
+
     visible: true
     width: 600
     height: 480
     title: "タスク管理"
+    property int pendingDeleteTaskId: -1
 
     Column {
         anchors.fill: parent
@@ -270,7 +273,10 @@ ApplicationWindow {
                 completed: model.completed
                 rowIndex: index
 
-                onDeleteClicked: taskVM.deleteTask(taskId)
+                onDeleteClicked: {
+                    appWindow.pendingDeleteTaskId = taskId
+                    deleteConfirmDialog.open()
+                }
                 onCompletionToggled: (id, isCompleted) => taskVM.setTaskCompleted(id, isCompleted)
 
                 onEditClicked: {
@@ -291,5 +297,104 @@ ApplicationWindow {
                 taskVM.addTask(taskTitle, taskDeadline, taskPriority)
             }
         }
+    }
+
+    Basic.Dialog {
+        id: deleteConfirmDialog
+        parent: Overlay.overlay
+        x: (parent.width - width) / 2
+        y: (parent.height - height) / 2
+        title: "タスクの削除"
+        modal: true
+        width: 340
+        padding: 20
+
+        header: Basic.Label {
+            text: deleteConfirmDialog.title
+            leftPadding: 20
+            rightPadding: 20
+            topPadding: 18
+            bottomPadding: 8
+            color: "#183b2a"
+            font.pixelSize: 18
+            font.weight: Font.DemiBold
+        }
+
+        background: Rectangle {
+            color: "#ffffff"
+            radius: 10
+            border.color: "#d9e6dc"
+            border.width: 1
+        }
+
+        contentItem: Column {
+            width: parent.width
+            spacing: 16
+
+            Text {
+                width: parent.width
+                text: "このタスクを削除しますか？"
+                color: "#334155"
+                wrapMode: Text.Wrap
+            }
+
+            Row {
+                width: parent.width
+                spacing: 8
+
+                Item {
+                    width: parent.width - 216
+                    height: 1
+                }
+
+                Basic.Button {
+                    id: deleteCancelButton
+                    width: 100
+                    height: 42
+                    text: "Cancel"
+                    contentItem: Text {
+                        text: deleteCancelButton.text
+                        font: deleteCancelButton.font
+                        color: "#476052"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: deleteCancelButton.down ? "#e4ebe6"
+                              : deleteCancelButton.hovered ? "#f0f4f1" : "#f7f9f7"
+                        border.color: "#d6e0d8"
+                        border.width: 1
+                    }
+                    onClicked: deleteConfirmDialog.close()
+                }
+
+                Basic.Button {
+                    id: deleteConfirmButton
+                    width: 100
+                    height: 42
+                    text: "Delete"
+                    font.weight: Font.DemiBold
+                    contentItem: Text {
+                        text: deleteConfirmButton.text
+                        font: deleteConfirmButton.font
+                        color: "#ffffff"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: deleteConfirmButton.down ? "#2e6c46"
+                              : deleteConfirmButton.hovered ? "#3f8057" : "#4b8b62"
+                    }
+                    onClicked: {
+                        taskVM.deleteTask(appWindow.pendingDeleteTaskId)
+                        deleteConfirmDialog.close()
+                    }
+                }
+            }
+        }
+
+        onClosed: appWindow.pendingDeleteTaskId = -1
     }
 }

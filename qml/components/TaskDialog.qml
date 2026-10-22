@@ -16,6 +16,9 @@ Basic.Dialog {
 
     title: editing ? "タスクを編集" : "タスクを追加"
     modal: true
+    parent: Overlay.overlay
+    x: (parent.width - width) / 2
+    y: (parent.height - height) / 2
     width: 380
     padding: 20
 
@@ -119,7 +122,7 @@ Basic.Dialog {
                 width: parent.width - 52
                 height: 44
                 readOnly: true
-                placeholderText: "yyyy-mm-dd 期限 (任意)"
+                placeholderText: "YYYY-MM-DD 期限 (任意)"
             }
 
             Basic.Button {
