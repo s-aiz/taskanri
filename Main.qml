@@ -58,19 +58,21 @@ ApplicationWindow {
 
                     Basic.Button {
                         id: themeButton
-                        width: 100
-                        height: 40
-                        text: "テーマ変更"
-                        font.pixelSize: 12
-                        contentItem: Text {
-                            text: themeButton.text
-                            font: themeButton.font
-                            color: Theme.onPrimary
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        width: 48
+                        height: 48
+                        Accessible.name: "テーマ変更"
+                        contentItem: Item {
+                            Image {
+                                anchors.centerIn: parent
+                                width: 24
+                                height: 24
+                                sourceSize: Qt.size(48, 48)
+                                source: "qml/assets/icons/palette.svg"
+                                fillMode: Image.PreserveAspectFit
+                            }
                         }
                         background: Rectangle {
-                            radius: 6
+                            radius: 8
                             color: themeButton.down ? Qt.darker(Theme.colors.primary, 1.12)
                                   : themeButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
                                                         : Theme.colors.primary
@@ -80,7 +82,7 @@ ApplicationWindow {
 
                     Text {
                         width: 48
-                        height: 40
+                        height: 48
                         text: Theme.currentName
                         color: Theme.colors.text
                         font.pixelSize: 11
