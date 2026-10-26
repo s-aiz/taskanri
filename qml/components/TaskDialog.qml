@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Basic as Basic
+import taskanri
 
 Basic.Dialog {
     id: dlg
@@ -28,15 +29,15 @@ Basic.Dialog {
         rightPadding: 20
         topPadding: 18
         bottomPadding: 8
-        color: "#183b2a"
+        color: Theme.colors.text
         font.pixelSize: 20
         font.weight: Font.DemiBold
     }
 
     background: Rectangle {
-        color: "#ffffff"
+        color: Theme.colors.surface
         radius: 10
-        border.color: "#d9e6dc"
+        border.color: Theme.colors.secondary
         border.width: 1
     }
 
@@ -109,6 +110,14 @@ Basic.Dialog {
             width: parent.width
             height: 44
             placeholderText: "タスク名"
+            color: Theme.colors.text
+            placeholderTextColor: Theme.colors.text
+            background: Rectangle {
+                radius: 6
+                color: Theme.colors.surface
+                border.color: input.activeFocus ? Theme.colors.primary : Theme.colors.secondary
+                border.width: 1
+            }
             onTextChanged: dlg.errorMessage = ""
         }
 
@@ -123,6 +132,14 @@ Basic.Dialog {
                 height: 44
                 readOnly: true
                 placeholderText: "YYYY-MM-DD 期限 (任意)"
+                color: Theme.colors.text
+                placeholderTextColor: Theme.colors.text
+                background: Rectangle {
+                    radius: 6
+                    color: Theme.colors.surface
+                    border.color: deadlineInput.activeFocus ? Theme.colors.primary : Theme.colors.secondary
+                    border.width: 1
+                }
             }
 
             Basic.Button {
@@ -142,9 +159,10 @@ Basic.Dialog {
                 }
                 background: Rectangle {
                     radius: 6
-                    color: calendarButton.down ? "#dce9df"
-                          : calendarButton.hovered ? "#edf4ef" : "#f5f8f5"
-                    border.color: calendarButton.activeFocus ? "#91aa98" : "#ccd9ce"
+                      color: calendarButton.down ? Qt.lighter(Theme.colors.secondary, 1.45)
+                          : calendarButton.hovered ? Qt.lighter(Theme.colors.secondary, 1.75)
+                                           : Theme.colors.surface
+                      border.color: calendarButton.activeFocus ? Theme.colors.primary : Theme.colors.secondary
                     border.width: 1
                 }
                 onClicked: dlg.openCalendar()
@@ -158,10 +176,18 @@ Basic.Dialog {
             model: ["-", "★", "★★", "★★★"]
             currentIndex: dlg.priority
             hoverEnabled: true
+            contentItem: Text {
+                leftPadding: 10
+                rightPadding: priorityInput.indicator.width + priorityInput.spacing
+                text: priorityInput.displayText
+                color: Theme.colors.text
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
             background: Rectangle {
                 radius: 6
-                color: priorityInput.hovered ? "#f7fbf7" : "#ffffff"
-                border.color: priorityInput.activeFocus ? "#6d9f7b" : "#d4e1d6"
+                color: priorityInput.hovered ? Qt.lighter(Theme.colors.accent, 1.35) : Theme.colors.surface
+                border.color: priorityInput.activeFocus ? Theme.colors.primary : Theme.colors.secondary
                 border.width: 1
             }
             delegate: Basic.ItemDelegate {
@@ -170,12 +196,13 @@ Basic.Dialog {
                 highlighted: priorityInput.highlightedIndex === index
                 contentItem: Text {
                     text: modelData
-                    color: "#244530"
+                    color: Theme.colors.text
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    color: priorityOption.highlighted || priorityOption.hovered ? "#e3f1e6" : "#ffffff"
+                          color: priorityOption.highlighted || priorityOption.hovered
+                              ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
                 }
             }
         }
@@ -183,7 +210,7 @@ Basic.Dialog {
         Text {
             width: parent.width
             text: dlg.errorMessage
-            color: "#b91c1c"
+            color: Theme.onAccent
             wrapMode: Text.Wrap
             visible: text.length > 0
         }
@@ -205,14 +232,16 @@ Basic.Dialog {
                 contentItem: Text {
                     text: cancelButton.text
                     font: cancelButton.font
-                    color: "#476052"
+                    color: Theme.colors.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
                     radius: 6
-                    color: cancelButton.down ? "#e4ebe6" : cancelButton.hovered ? "#f0f4f1" : "#f7f9f7"
-                    border.color: "#d6e0d8"
+                      color: cancelButton.down ? Qt.lighter(Theme.colors.secondary, 1.35)
+                          : cancelButton.hovered ? Qt.lighter(Theme.colors.secondary, 1.65)
+                                         : Theme.colors.surface
+                      border.color: Theme.colors.secondary
                     border.width: 1
                 }
                 onClicked: {
@@ -229,13 +258,15 @@ Basic.Dialog {
                 contentItem: Text {
                     text: submitButton.text
                     font: submitButton.font
-                    color: "#ffffff"
+                    color: Theme.onPrimary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
                     radius: 6
-                    color: submitButton.down ? "#2e6c46" : submitButton.hovered ? "#3f8057" : "#4b8b62"
+                      color: submitButton.down ? Qt.darker(Theme.colors.primary, 1.12)
+                          : submitButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
+                                         : Theme.colors.primary
                 }
                 onClicked: {
                     var dateText = deadlineInput.text.trim()
@@ -261,9 +292,9 @@ Basic.Dialog {
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
         background: Rectangle {
-            color: "#ffffff"
+            color: Theme.colors.surface
             radius: 10
-            border.color: "#d9e6dc"
+            border.color: Theme.colors.secondary
             border.width: 1
         }
 
@@ -277,9 +308,21 @@ Basic.Dialog {
                 spacing: 8
 
                 Basic.Button {
+                    id: previousMonthButton
                     width: 36
                     height: 36
                     text: "‹"
+                    contentItem: Text {
+                        text: previousMonthButton.text
+                        color: Theme.colors.text
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: previousMonthButton.down || previousMonthButton.hovered
+                               ? Qt.lighter(Theme.colors.accent, 1.3) : Theme.colors.surface
+                    }
                     onClicked: dlg.changeCalendarMonth(-1)
                 }
 
@@ -287,7 +330,7 @@ Basic.Dialog {
                     width: parent.width - 88
                     height: parent.height
                     text: dlg.calendarMonth.getFullYear() + "年" + (dlg.calendarMonth.getMonth() + 1) + "月"
-                    color: "#183b2a"
+                    color: Theme.colors.text
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
                     horizontalAlignment: Text.AlignHCenter
@@ -295,9 +338,21 @@ Basic.Dialog {
                 }
 
                 Basic.Button {
+                    id: nextMonthButton
                     width: 36
                     height: 36
                     text: "›"
+                    contentItem: Text {
+                        text: nextMonthButton.text
+                        color: Theme.colors.text
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: nextMonthButton.down || nextMonthButton.hovered
+                               ? Qt.lighter(Theme.colors.accent, 1.3) : Theme.colors.surface
+                    }
                     onClicked: dlg.changeCalendarMonth(1)
                 }
             }
@@ -315,7 +370,7 @@ Basic.Dialog {
                         width: (calendarGrid.width - 24) / 7
                         height: 24
                         text: modelData
-                        color: "#718078"
+                        color: Theme.colors.text
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
                         horizontalAlignment: Text.AlignHCenter
@@ -340,15 +395,16 @@ Basic.Dialog {
                             text: dayButton.text
                             font: dayButton.font
                             color: !dayButton.enabled ? "transparent"
-                                  : dlg.formatCalendarDate(dayButton.dateValue) === dlg.deadline ? "#ffffff" : "#244530"
+                                                                    : dlg.formatCalendarDate(dayButton.dateValue) === dlg.deadline
+                                                                        ? Theme.onPrimary : Theme.colors.text
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
                         background: Rectangle {
                             radius: 5
                             color: !dayButton.enabled ? "transparent"
-                                  : dlg.formatCalendarDate(dayButton.dateValue) === dlg.deadline ? "#4b8b62"
-                                  : dayButton.hovered ? "#e3f1e6" : "#ffffff"
+                                  : dlg.formatCalendarDate(dayButton.dateValue) === dlg.deadline ? Theme.colors.primary
+                                  : dayButton.hovered ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
                         }
                         onClicked: dlg.selectCalendarDate(dateValue)
                     }
@@ -361,9 +417,23 @@ Basic.Dialog {
                 spacing: 8
 
                 Basic.Button {
+                    id: clearDeadlineButton
                     width: 100
                     height: 36
                     text: "期限なし"
+                    contentItem: Text {
+                        text: clearDeadlineButton.text
+                        color: Theme.colors.text
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: clearDeadlineButton.down || clearDeadlineButton.hovered
+                               ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
+                        border.color: Theme.colors.secondary
+                        border.width: 1
+                    }
                     onClicked: dlg.clearDeadline()
                 }
 
@@ -373,9 +443,22 @@ Basic.Dialog {
                 }
 
                 Basic.Button {
+                    id: todayButton
                     width: 100
                     height: 36
                     text: "今日"
+                    contentItem: Text {
+                        text: todayButton.text
+                        color: Theme.onPrimary
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: todayButton.down ? Qt.darker(Theme.colors.primary, 1.12)
+                              : todayButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
+                                                    : Theme.colors.primary
+                    }
                     onClicked: dlg.selectCalendarDate(new Date())
                 }
             }

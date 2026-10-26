@@ -8,6 +8,9 @@
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    app.setOrganizationName("Taskanri");
+    app.setOrganizationDomain("com.taskanri.app");
+    app.setApplicationName("Taskanri");
 
     TaskViewModel vm;
 

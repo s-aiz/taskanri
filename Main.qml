@@ -11,39 +11,91 @@ ApplicationWindow {
     height: 480
     title: "タスク管理"
     property int pendingDeleteTaskId: -1
+    color: Theme.colors.background
 
     Column {
         anchors.fill: parent
         anchors.margins: 12
         spacing: 8
 
-        Basic.Button {
-            id: addButton
-            width: 48
+        Row {
+            id: topActions
+            width: parent.width
             height: 48
-            Accessible.name: "タスク追加"
-            contentItem: Item {
-                Image {
-                    anchors.centerIn: parent
-                    width: 24
-                    height: 24
-                    sourceSize: Qt.size(48, 48)
-                    source: "qml/assets/icons/add.svg"
-                    fillMode: Image.PreserveAspectFit
+            spacing: 8
+
+            Basic.Button {
+                id: addButton
+                width: 48
+                height: 48
+                Accessible.name: "タスク追加"
+                contentItem: Item {
+                    Image {
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+                        sourceSize: Qt.size(48, 48)
+                        source: "qml/assets/icons/add.svg"
+                        fillMode: Image.PreserveAspectFit
+                    }
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: addButton.down ? Qt.darker(Theme.colors.primary, 1.12)
+                          : addButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
+                                               : Theme.colors.primary
+                }
+                onClicked: dialog.openCreate()
+            }
+
+            Item {
+                width: 156
+                height: parent.height
+
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
+
+                    Basic.Button {
+                        id: themeButton
+                        width: 100
+                        height: 40
+                        text: "テーマ変更"
+                        font.pixelSize: 12
+                        contentItem: Text {
+                            text: themeButton.text
+                            font: themeButton.font
+                            color: Theme.onPrimary
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            radius: 6
+                            color: themeButton.down ? Qt.darker(Theme.colors.primary, 1.12)
+                                  : themeButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
+                                                        : Theme.colors.primary
+                        }
+                        onClicked: Theme.nextTheme()
+                    }
+
+                    Text {
+                        width: 48
+                        height: 40
+                        text: Theme.currentName
+                        color: Theme.colors.text
+                        font.pixelSize: 11
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
                 }
             }
-            background: Rectangle {
-                radius: 8
-                color: addButton.down ? "#2e6c46" : addButton.hovered ? "#3f8057" : "#4b8b62"
-            }
-            onClicked: dialog.openCreate()
         }
 
         Text {
             id: errorLabel
             width: parent.width
             text: taskVM.errorMessage
-            color: "#b91c1c"
+            color: Theme.colors.text
             wrapMode: Text.Wrap
             visible: text.length > 0
         }
@@ -57,8 +109,8 @@ ApplicationWindow {
             Rectangle {
                 anchors.fill: parent
                 radius: 8
-                color: "#f4f8f4"
-                border.color: "#e1ebe2"
+                color: Theme.colors.surface
+                border.color: Theme.colors.secondary
                 border.width: 1
             }
 
@@ -86,7 +138,7 @@ ApplicationWindow {
 
                 Basic.ComboBox {
                     id: sortBox
-                    width: 136
+                    width: 160
                     height: 40
                     model: taskVM.sortOptions
                     textRole: "label"
@@ -95,22 +147,30 @@ ApplicationWindow {
                     hoverEnabled: true
                     background: Rectangle {
                         radius: 6
-                        color: sortBox.hovered ? "#f7fbf7" : "#ffffff"
-                        border.color: sortBox.activeFocus ? "#6d9f7b" : "#d4e1d6"
+                        color: sortBox.hovered ? Qt.lighter(Theme.colors.accent, 1.35) : Theme.colors.surface
+                        border.color: sortBox.activeFocus ? Theme.colors.primary : Theme.colors.secondary
                         border.width: 1
+                    }
+                    contentItem: Text {
+                        leftPadding: 10
+                        rightPadding: sortBox.indicator.width + sortBox.spacing
+                        text: sortBox.displayText
+                        color: Theme.colors.text
+                        verticalAlignment: Text.AlignVCenter
                     }
                     delegate: Basic.ItemDelegate {
                         id: sortOption
                         width: sortBox.width
                         highlighted: sortBox.highlightedIndex === index
                         contentItem: Text {
-                            text: modelData
-                            color: "#244530"
+                            text: modelData.label
+                            color: Theme.colors.text
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
                         background: Rectangle {
-                            color: sortOption.highlighted || sortOption.hovered ? "#e3f1e6" : "#ffffff"
+                               color: sortOption.highlighted || sortOption.hovered
+                                   ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
                         }
                     }
                     onActivated: taskVM.sortTasks(currentValue, sortControls.ascending)
@@ -134,8 +194,9 @@ ApplicationWindow {
                     }
                     background: Rectangle {
                         radius: 8
-                        color: sortDirectionButton.down ? "#d7e9db"
-                              : sortDirectionButton.hovered || sortDirectionButton.activeFocus ? "#eaf4ec" : "transparent"
+                        color: sortDirectionButton.down ? Qt.lighter(Theme.colors.secondary, 1.4)
+                            : sortDirectionButton.hovered || sortDirectionButton.activeFocus
+                              ? Qt.lighter(Theme.colors.accent, 1.25) : "transparent"
                     }
                     onClicked: {
                         sortControls.ascending = !sortControls.ascending
@@ -160,7 +221,7 @@ ApplicationWindow {
 
                 Basic.ComboBox {
                     id: filterBox
-                    width: 112
+                    width: 136
                     height: 40
                     model: taskVM.filterOptions
                     textRole: "label"
@@ -168,26 +229,35 @@ ApplicationWindow {
                     hoverEnabled: true
                     background: Rectangle {
                         radius: 6
-                        color: filterBox.hovered ? "#f7fbf7" : "#ffffff"
-                        border.color: filterBox.activeFocus ? "#6d9f7b" : "#d4e1d6"
+                        color: filterBox.hovered ? Qt.lighter(Theme.colors.accent, 1.35) : Theme.colors.surface
+                        border.color: filterBox.activeFocus ? Theme.colors.primary : Theme.colors.secondary
                         border.width: 1
+                    }
+                    contentItem: Text {
+                        leftPadding: 10
+                        rightPadding: filterBox.indicator.width + filterBox.spacing
+                        text: filterBox.displayText
+                        color: Theme.colors.text
+                        verticalAlignment: Text.AlignVCenter
                     }
                     delegate: Basic.ItemDelegate {
                         id: filterOption
                         width: filterBox.width
                         highlighted: filterBox.highlightedIndex === index
                         contentItem: Text {
-                            text: model.label
-                            color: "#244530"
+                            text: modelData.label
+                            color: Theme.colors.text
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
                         background: Rectangle {
-                            color: filterOption.highlighted || filterOption.hovered ? "#e3f1e6" : "#ffffff"
+                               color: filterOption.highlighted || filterOption.hovered
+                                   ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
                         }
                     }
                     onActivated: taskVM.setFilterMode(currentValue)
                 }
+
             }
         }
 
@@ -195,7 +265,7 @@ ApplicationWindow {
             id: tableHeader
             width: parent.width
             height: 38
-            color: "#e5e7eb"
+            color: Theme.colors.secondary
 
             Row {
                 anchors.fill: parent
@@ -208,6 +278,7 @@ ApplicationWindow {
                     height: parent.height
                     text: "ID"
                     font.bold: true
+                    color: Theme.onSecondary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -216,6 +287,7 @@ ApplicationWindow {
                     height: parent.height
                     text: "タスク"
                     font.bold: true
+                    color: Theme.onSecondary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -224,6 +296,7 @@ ApplicationWindow {
                     height: parent.height
                     text: "期限"
                     font.bold: true
+                    color: Theme.onSecondary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -232,6 +305,7 @@ ApplicationWindow {
                     height: parent.height
                     text: "優先度"
                     font.bold: true
+                    color: Theme.onSecondary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -240,6 +314,7 @@ ApplicationWindow {
                     height: parent.height
                     text: "完了"
                     font.bold: true
+                    color: Theme.onSecondary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -248,6 +323,7 @@ ApplicationWindow {
                     height: parent.height
                     text: "操作"
                     font.bold: true
+                    color: Theme.onSecondary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -256,7 +332,7 @@ ApplicationWindow {
 
         ListView {
             width: parent.width
-            height: parent.height - addButton.height - errorLabel.height - sortControls.height - tableHeader.height - 32
+            height: parent.height - topActions.height - errorLabel.height - sortControls.height - tableHeader.height - 32
             clip: true
             spacing: 1
             model: taskVM.model
@@ -317,15 +393,15 @@ ApplicationWindow {
             rightPadding: 20
             topPadding: 18
             bottomPadding: 8
-            color: "#183b2a"
+            color: Theme.colors.text
             font.pixelSize: 18
             font.weight: Font.DemiBold
         }
 
         background: Rectangle {
-            color: "#ffffff"
+            color: Theme.colors.surface
             radius: 10
-            border.color: "#d9e6dc"
+            border.color: Theme.colors.secondary
             border.width: 1
         }
 
@@ -336,7 +412,7 @@ ApplicationWindow {
             Text {
                 width: parent.width
                 text: "このタスクを削除しますか？"
-                color: "#334155"
+                color: Theme.colors.text
                 wrapMode: Text.Wrap
             }
 
@@ -357,15 +433,16 @@ ApplicationWindow {
                     contentItem: Text {
                         text: deleteCancelButton.text
                         font: deleteCancelButton.font
-                        color: "#476052"
+                        color: Theme.colors.text
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
                         radius: 6
-                        color: deleteCancelButton.down ? "#e4ebe6"
-                              : deleteCancelButton.hovered ? "#f0f4f1" : "#f7f9f7"
-                        border.color: "#d6e0d8"
+                        color: deleteCancelButton.down ? Qt.lighter(Theme.colors.secondary, 1.35)
+                            : deleteCancelButton.hovered ? Qt.lighter(Theme.colors.accent, 1.3)
+                                                 : Theme.colors.surface
+                        border.color: Theme.colors.secondary
                         border.width: 1
                     }
                     onClicked: deleteConfirmDialog.close()
@@ -380,14 +457,15 @@ ApplicationWindow {
                     contentItem: Text {
                         text: deleteConfirmButton.text
                         font: deleteConfirmButton.font
-                        color: "#ffffff"
+                        color: Theme.onPrimary
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
                         radius: 6
-                        color: deleteConfirmButton.down ? "#2e6c46"
-                              : deleteConfirmButton.hovered ? "#3f8057" : "#4b8b62"
+                        color: deleteConfirmButton.down ? Qt.darker(Theme.colors.primary, 1.12)
+                            : deleteConfirmButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
+                                                : Theme.colors.primary
                     }
                     onClicked: {
                         taskVM.deleteTask(appWindow.pendingDeleteTaskId)

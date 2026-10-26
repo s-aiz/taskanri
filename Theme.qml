@@ -1,0 +1,82 @@
+pragma Singleton
+
+import QtQuick
+import QtCore
+
+QtObject {
+    id: theme
+
+    readonly property var palettes: ({
+        "default": {
+            primary: "#4B8B62",
+            secondary: "#D6E0D8",
+            accent: "#F59E0B",
+            background: "#E3F1E6",
+            surface: "#FFFFFF",
+            text: "#0F172A"
+        },
+        omori: {
+            primary: "#A168F9",
+            secondary: "#C8A4E9",
+            accent: "#9EC5E2",
+            background: "#F6C0F8",
+            surface: "#FEFBFF",
+            text: "#000000"
+        },
+        summer: {
+            primary: "#FF8D00",
+            secondary: "#007EA7",
+            accent: "#FFD166",
+            background: "#00A8E8",
+            surface: "#FFFFFF",
+            text: "#153243"
+        },
+        autumn: {
+            primary: "#C26D3A",
+            secondary: "#7A4E2D",
+            accent: "#E9A03B",
+            background: "#F2C11B",
+            surface: "#FFFFFF",
+            text: "#3D2B1F"
+        },
+        winter: {
+            primary: "#B3E3F4",
+            secondary: "#D6FFFB",
+            accent: "#230745",
+            background: "#E3E3FF",
+            surface: "#FFFFFF",
+            text: "#020B36"
+        }
+    })
+
+    property var settings: Settings {
+        category: "Appearance"
+        property string themeName: "default"
+    }
+
+    readonly property string currentName: palettes[settings.themeName] ? settings.themeName : "default"
+    readonly property var colors: palettes[currentName]
+    readonly property string onPrimary: readableText(colors.primary)
+    readonly property string onSecondary: readableText(colors.secondary)
+    readonly property string onAccent: readableText(colors.accent)
+
+    function nextTheme() {
+        var names = Object.keys(palettes)
+        var currentIndex = names.indexOf(currentName)
+        settings.themeName = names[(currentIndex + 1) % names.length]
+    }
+
+    function readableText(color) {
+        function linearChannel(hex, offset) {
+            var value = parseInt(hex.slice(offset, offset + 2), 16) / 255
+            return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4)
+        }
+
+        var luminance = 0.2126 * linearChannel(color, 1)
+                + 0.7152 * linearChannel(color, 3)
+                + 0.0722 * linearChannel(color, 5)
+        var lightContrast = 1.05 / (luminance + 0.05)
+        var darkContrast = (luminance + 0.05) / 0.05
+        return lightContrast >= darkContrast ? "#FFFFFF" : "#111111"
+    }
+}

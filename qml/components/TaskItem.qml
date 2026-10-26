@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Basic as Basic
+import taskanri
 
 Rectangle {
     id: root
@@ -28,9 +29,9 @@ Rectangle {
     signal completionToggled(int id, bool isCompleted)
 
     height: 44
-        color: completed ? "#edfcf3"
-            : deadlineUrgent ? "#fff1ed"
-            : rowIndex % 2 === 0 ? "#ffffff" : "#f8fafc"
+            color: completed ? Qt.lighter(Theme.colors.secondary, 1.65)
+                : deadlineUrgent ? Qt.lighter(Theme.colors.accent, 1.55)
+                : Theme.colors.surface
 
     Behavior on color {
         ColorAnimation { duration: 220 }
@@ -57,7 +58,7 @@ Rectangle {
             height: parent.height
             text: title
             elide: Text.ElideRight
-            color: completed ? "#64748b" : "#172554"
+            color: Theme.colors.text
             font.strikeout: completed
             verticalAlignment: Text.AlignVCenter
         }
@@ -65,7 +66,7 @@ Rectangle {
             width: 92
             height: parent.height
             text: deadline.length > 0 ? deadline : "-"
-            color: deadlineUrgent ? "#b42318" : "#334155"
+            color: deadlineUrgent ? Theme.onAccent : Theme.colors.text
             font.bold: deadlineUrgent
             verticalAlignment: Text.AlignVCenter
         }
@@ -73,7 +74,7 @@ Rectangle {
             width: 68
             height: parent.height
             text: ["-", "★", "★★", "★★★"][priority]
-            color: priority > 0 ? "#a16207" : "#64748b"
+            color: priority > 0 ? Theme.colors.accent : Theme.colors.text
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -91,8 +92,9 @@ Rectangle {
                 x: (checkBox.width - width) / 2
                 y: (checkBox.height - height) / 2
                 radius: 6
-                color: checkBox.checked ? "#4b8b62" : checkBox.hovered ? "#f4f8f4" : "#ffffff"
-                border.color: checkBox.checked ? "#4b8b62" : "#9bb6a1"
+                    color: checkBox.checked ? Theme.colors.primary
+                        : checkBox.hovered ? Qt.lighter(Theme.colors.secondary, 1.75) : Theme.colors.surface
+                    border.color: checkBox.checked ? Theme.colors.primary : Theme.colors.secondary
                 border.width: 1.5
 
                 Behavior on color {
@@ -109,7 +111,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: "✓"
-                    color: "#ffffff"
+                    color: Theme.onPrimary
                     font.pixelSize: 16
                     font.weight: Font.Bold
                     visible: checkBox.checked
@@ -143,8 +145,9 @@ Rectangle {
                 }
                 background: Rectangle {
                     radius: 8
-                    color: editButton.down ? "#dce9df"
-                          : editButton.hovered || editButton.activeFocus ? "#edf4ef" : "transparent"
+                      color: editButton.down ? Qt.lighter(Theme.colors.secondary, 1.45)
+                          : editButton.hovered || editButton.activeFocus
+                            ? Qt.lighter(Theme.colors.secondary, 1.75) : "transparent"
                 }
                 onClicked: editClicked()
             }
@@ -168,8 +171,9 @@ Rectangle {
                 }
                 background: Rectangle {
                     radius: 8
-                    color: deleteButton.down ? "#f0dfe2"
-                          : deleteButton.hovered || deleteButton.activeFocus ? "#f8edef" : "transparent"
+                      color: deleteButton.down ? Qt.lighter(Theme.colors.accent, 1.25)
+                          : deleteButton.hovered || deleteButton.activeFocus
+                            ? Qt.lighter(Theme.colors.accent, 1.55) : "transparent"
                 }
                 onClicked: deleteClicked()
             }
@@ -194,7 +198,7 @@ Rectangle {
                 width: index % 3 === 0 ? 7 : 5
                 height: index % 3 === 0 ? 7 : 9
                 radius: index % 3 === 0 ? 4 : 1
-                color: ["#f97316", "#eab308", "#06b6d4", "#ec4899", "#84cc16"][index % 5]
+                color: [Theme.colors.primary, Theme.colors.secondary, Theme.colors.accent][index % 3]
                 x: origin.x - width / 2
                 y: origin.y - height / 2
                 opacity: 0

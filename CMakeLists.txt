@@ -4,9 +4,14 @@ project(taskanri VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Quick Sql)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Sql)
 
 qt_standard_project_setup()
+
+if(Qt6_VERSION VERSION_GREATER_EQUAL "6.8.0")
+    qt_policy(SET QTP0001 NEW)
+    qt_policy(SET QTP0004 NEW)
+endif()
 
 qt_add_executable(apptaskanri
     main.cpp
@@ -21,10 +26,13 @@ qt_add_executable(apptaskanri
     src/repository/TaskRepository.h
 )
 
+set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(apptaskanri
     URI taskanri
     VERSION 1.0
     QML_FILES
+        Theme.qml
         Main.qml
         qml/components/TaskDialog.qml
         qml/components/TaskItem.qml
