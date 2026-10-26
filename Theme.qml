@@ -40,14 +40,15 @@ QtObject {
             text: "#3D2B1F"
         },
         winter: {
-            primary: "#B3E3F4",
+            primary: "#230745",
             secondary: "#D6FFFB",
-            accent: "#230745",
+            accent: "#B3E3F4",
             background: "#E3E3FF",
             surface: "#FFFFFF",
             text: "#020B36"
         }
     })
+    readonly property var themeOrder: ["default", "omori", "summer", "autumn", "winter"]
 
     property var settings: Settings {
         category: "Appearance"
@@ -61,9 +62,8 @@ QtObject {
     readonly property string onAccent: readableText(colors.accent)
 
     function nextTheme() {
-        var names = Object.keys(palettes)
-        var currentIndex = names.indexOf(currentName)
-        settings.themeName = names[(currentIndex + 1) % names.length]
+        var currentIndex = themeOrder.indexOf(currentName)
+        settings.themeName = themeOrder[(currentIndex + 1) % themeOrder.length]
     }
 
     function readableText(color) {
