@@ -29,8 +29,8 @@ Rectangle {
     signal completionToggled(int id, bool isCompleted)
 
     height: 44
-            color: completed ? Qt.lighter(Theme.colors.secondary, 1.65)
-                : deadlineUrgent ? Qt.lighter(Theme.colors.accent, 1.55)
+            color: completed ? Qt.lighter(Theme.colors.secondary, 1.1)
+                : deadlineUrgent ? Theme.colors.accent
                 : Theme.colors.surface
 
     Behavior on color {
@@ -74,7 +74,7 @@ Rectangle {
             width: 68
             height: parent.height
             text: ["-", "★", "★★", "★★★"][priority]
-            color: priority > 0 ? Theme.colors.accent : Theme.colors.text
+            color: priority > 0 ? Theme.colors.primary : Theme.colors.text
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }

@@ -32,8 +32,8 @@ QtObject {
             text: "#153243"
         },
         autumn: {
-            primary: "#C26D3A",
-            secondary: "#7A4E2D",
+            primary: "#7A4E2D",
+            secondary: "#C26D3A",
             accent: "#E9A03B",
             background: "#F2C11B",
             surface: "#FFFFFF",
