@@ -114,7 +114,7 @@ Basic.Dialog {
             placeholderTextColor: Theme.colors.text
             background: Rectangle {
                 radius: 6
-                color: Theme.colors.surface
+                color: Theme.white
                 border.color: input.activeFocus ? Theme.colors.primary : Theme.colors.secondary
                 border.width: 1
             }
@@ -136,8 +136,8 @@ Basic.Dialog {
                 placeholderTextColor: Theme.colors.text
                 background: Rectangle {
                     radius: 6
-                    color: Theme.colors.surface
-                    border.color: deadlineInput.activeFocus ? Theme.colors.primary : Theme.colors.secondary
+                    color: Theme.white
+                    border.color: Theme.colors.secondary
                     border.width: 1
                 }
             }
@@ -159,10 +159,10 @@ Basic.Dialog {
                 }
                 background: Rectangle {
                     radius: 6
-                      color: calendarButton.down ? Qt.lighter(Theme.colors.secondary, 1.45)
-                          : calendarButton.hovered ? Qt.lighter(Theme.colors.secondary, 1.75)
-                                           : Theme.colors.surface
-                      border.color: calendarButton.activeFocus ? Theme.colors.primary : Theme.colors.secondary
+                      color: calendarButton.down ? Qt.darker(Theme.colors.surface, 1.2)
+                          : calendarButton.hovered ? Qt.darker(Theme.colors.surface, 1.05)
+                                           : Theme.white
+                      border.color:Theme.colors.secondary
                     border.width: 1
                 }
                 onClicked: dlg.openCalendar()
@@ -186,8 +186,8 @@ Basic.Dialog {
             }
             background: Rectangle {
                 radius: 6
-                color: priorityInput.hovered ? Qt.lighter(Theme.colors.accent, 1.35) : Theme.colors.surface
-                border.color: priorityInput.activeFocus ? Theme.colors.primary : Theme.colors.secondary
+                color: priorityInput.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                border.color: Theme.colors.secondary
                 border.width: 1
             }
             delegate: Basic.ItemDelegate {
@@ -202,7 +202,7 @@ Basic.Dialog {
                 }
                 background: Rectangle {
                           color: priorityOption.highlighted || priorityOption.hovered
-                              ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
+                              ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
                 }
             }
         }
@@ -238,9 +238,9 @@ Basic.Dialog {
                 }
                 background: Rectangle {
                     radius: 6
-                      color: cancelButton.down ? Qt.lighter(Theme.colors.secondary, 1.35)
-                          : cancelButton.hovered ? Qt.lighter(Theme.colors.secondary, 1.65)
-                                         : Theme.colors.surface
+                      color: cancelButton.down ? Qt.darker(Theme.colors.surface, 1.2)
+                          : cancelButton.hovered ? Qt.darker(Theme.colors.surface, 1.05)
+                                         : Theme.white
                       border.color: Theme.colors.secondary
                     border.width: 1
                 }
@@ -321,7 +321,7 @@ Basic.Dialog {
                     background: Rectangle {
                         radius: 6
                         color: previousMonthButton.down || previousMonthButton.hovered
-                               ? Qt.lighter(Theme.colors.accent, 1.3) : Theme.colors.surface
+                               ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
                     }
                     onClicked: dlg.changeCalendarMonth(-1)
                 }
@@ -351,7 +351,7 @@ Basic.Dialog {
                     background: Rectangle {
                         radius: 6
                         color: nextMonthButton.down || nextMonthButton.hovered
-                               ? Qt.lighter(Theme.colors.accent, 1.3) : Theme.colors.surface
+                               ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
                     }
                     onClicked: dlg.changeCalendarMonth(1)
                 }
@@ -395,8 +395,8 @@ Basic.Dialog {
                             text: dayButton.text
                             font: dayButton.font
                             color: !dayButton.enabled ? "transparent"
-                                                                    : dlg.formatCalendarDate(dayButton.dateValue) === dlg.deadline
-                                                                        ? Theme.onPrimary : Theme.colors.text
+                                  : dlg.formatCalendarDate(dayButton.dateValue) === dlg.deadline ? Theme.onPrimary
+                                  : dayButton.hovered ? Theme.onPrimary : Theme.colors.text
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -404,7 +404,7 @@ Basic.Dialog {
                             radius: 5
                             color: !dayButton.enabled ? "transparent"
                                   : dlg.formatCalendarDate(dayButton.dateValue) === dlg.deadline ? Theme.colors.primary
-                                  : dayButton.hovered ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
+                                  : dayButton.hovered ? Theme.colors.primary : Theme.colors.surface
                         }
                         onClicked: dlg.selectCalendarDate(dateValue)
                     }
@@ -430,7 +430,7 @@ Basic.Dialog {
                     background: Rectangle {
                         radius: 6
                         color: clearDeadlineButton.down || clearDeadlineButton.hovered
-                               ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
+                               ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
                         border.color: Theme.colors.secondary
                         border.width: 1
                     }

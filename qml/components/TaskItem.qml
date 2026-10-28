@@ -29,9 +29,9 @@ Rectangle {
     signal completionToggled(int id, bool isCompleted)
 
     height: 44
-            color: completed ? Qt.lighter(Theme.colors.secondary, 1.1)
+            color: completed ? Qt.darker(Theme.colors.surface, 1.5)
                 : deadlineUrgent ? Theme.colors.accent
-                : Theme.colors.surface
+                : rowIndex % 2 === 0 ? Theme.colors.surface : Qt.darker(Theme.colors.surface, 1.02)
 
     Behavior on color {
         ColorAnimation { duration: 220 }
@@ -92,9 +92,8 @@ Rectangle {
                 x: (checkBox.width - width) / 2
                 y: (checkBox.height - height) / 2
                 radius: 6
-                    color: checkBox.checked ? Theme.colors.primary
-                        : checkBox.hovered ? Qt.lighter(Theme.colors.secondary, 1.75) : Theme.colors.surface
-                    border.color: checkBox.checked ? Theme.colors.primary : Theme.colors.secondary
+                    color: checkBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
+                    border.color: Theme.colors.primary
                 border.width: 1.5
 
                 Behavior on color {
@@ -111,7 +110,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: "✓"
-                    color: Theme.onPrimary
+                    color: Theme.colors.text
                     font.pixelSize: 16
                     font.weight: Font.Bold
                     visible: checkBox.checked
@@ -145,9 +144,8 @@ Rectangle {
                 }
                 background: Rectangle {
                     radius: 8
-                      color: editButton.down ? Qt.lighter(Theme.colors.secondary, 1.45)
-                          : editButton.hovered || editButton.activeFocus
-                            ? Qt.lighter(Theme.colors.secondary, 1.75) : "transparent"
+                      color: editButton.down ? Qt.darker(Theme.colors.surface, 1.2)
+                          : editButton.hovered ? Qt.darker(Theme.colors.surface, 1.05) : "transparent"
                 }
                 onClicked: editClicked()
             }
@@ -171,9 +169,8 @@ Rectangle {
                 }
                 background: Rectangle {
                     radius: 8
-                      color: deleteButton.down ? Qt.lighter(Theme.colors.accent, 1.25)
-                          : deleteButton.hovered || deleteButton.activeFocus
-                            ? Qt.lighter(Theme.colors.accent, 1.55) : "transparent"
+                      color: deleteButton.down ? Qt.darker(Theme.colors.surface, 1.2)
+                          : deleteButton.hovered ? Qt.darker(Theme.colors.surface, 1.05) : "transparent"
                 }
                 onClicked: deleteClicked()
             }
@@ -198,7 +195,7 @@ Rectangle {
                 width: index % 3 === 0 ? 7 : 5
                 height: index % 3 === 0 ? 7 : 9
                 radius: index % 3 === 0 ? 4 : 1
-                color: [Theme.colors.primary, Theme.colors.secondary, Theme.colors.accent][index % 3]
+                color: ["#f97316", "#eab308", "#06b6d4", "#ec4899", "#84cc16"][index % 5]
                 x: origin.x - width / 2
                 y: origin.y - height / 2
                 opacity: 0

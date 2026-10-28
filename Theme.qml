@@ -5,7 +5,14 @@ import QtCore
 
 QtObject {
     id: theme
-
+    /*
+        primary: 追加ボタン等、メインカラー
+        secondary: テーブルヘッダ等、サブカラー
+        accent: 期限が迫った時の警告色
+        background: 背景色
+        surface: タスクやダイアログの面に使う色
+        text: 文字色、主にsurfaceの上に置かれる
+    */
     readonly property var palettes: ({
         "default": {
             primary: "#4B8B62",
@@ -68,6 +75,8 @@ QtObject {
     readonly property string onPrimary: readableText(colors.primary)
     readonly property string onSecondary: readableText(colors.secondary)
     readonly property string onAccent: readableText(colors.accent)
+    readonly property string onBackground: readableText(colors.background)
+    readonly property string white: "#FFFFFF"
 
     function nextTheme() {
         var currentIndex = themeOrder.indexOf(currentName)

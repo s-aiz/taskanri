@@ -84,7 +84,7 @@ ApplicationWindow {
                         width: 48
                         height: 48
                         text: Theme.currentName
-                        color: Theme.colors.text
+                        color: Theme.onBackground
                         font.pixelSize: 11
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
@@ -149,8 +149,8 @@ ApplicationWindow {
                     hoverEnabled: true
                     background: Rectangle {
                         radius: 6
-                        color: sortBox.hovered ? Qt.lighter(Theme.colors.accent, 1.35) : Theme.colors.surface
-                        border.color: sortBox.activeFocus ? Theme.colors.primary : Theme.colors.secondary
+                        color: sortBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                        border.color: Theme.colors.secondary
                         border.width: 1
                     }
                     contentItem: Text {
@@ -172,7 +172,7 @@ ApplicationWindow {
                         }
                         background: Rectangle {
                                color: sortOption.highlighted || sortOption.hovered
-                                   ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
+                                   ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
                         }
                     }
                     onActivated: taskVM.sortTasks(currentValue, sortControls.ascending)
@@ -196,9 +196,8 @@ ApplicationWindow {
                     }
                     background: Rectangle {
                         radius: 8
-                        color: sortDirectionButton.down ? Qt.lighter(Theme.colors.secondary, 1.4)
-                            : sortDirectionButton.hovered || sortDirectionButton.activeFocus
-                              ? Qt.lighter(Theme.colors.accent, 1.25) : "transparent"
+                        color: sortDirectionButton.down ? Qt.darker(Theme.colors.surface, 1.2)
+                            : sortDirectionButton.hovered ? Qt.darker(Theme.colors.surface, 1.05) : "transparent"
                     }
                     onClicked: {
                         sortControls.ascending = !sortControls.ascending
@@ -231,8 +230,8 @@ ApplicationWindow {
                     hoverEnabled: true
                     background: Rectangle {
                         radius: 6
-                        color: filterBox.hovered ? Qt.lighter(Theme.colors.accent, 1.35) : Theme.colors.surface
-                        border.color: filterBox.activeFocus ? Theme.colors.primary : Theme.colors.secondary
+                        color: filterBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                        border.color: Theme.colors.secondary
                         border.width: 1
                     }
                     contentItem: Text {
@@ -254,7 +253,7 @@ ApplicationWindow {
                         }
                         background: Rectangle {
                                color: filterOption.highlighted || filterOption.hovered
-                                   ? Qt.lighter(Theme.colors.accent, 1.25) : Theme.colors.surface
+                                   ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
                         }
                     }
                     onActivated: taskVM.setFilterMode(currentValue)
@@ -441,9 +440,9 @@ ApplicationWindow {
                     }
                     background: Rectangle {
                         radius: 6
-                        color: deleteCancelButton.down ? Qt.lighter(Theme.colors.secondary, 1.35)
-                            : deleteCancelButton.hovered ? Qt.lighter(Theme.colors.accent, 1.3)
-                                                 : Theme.colors.surface
+                        color: deleteCancelButton.down ? Qt.darker(Theme.colors.surface, 1.2)
+                            : deleteCancelButton.hovered ? Qt.darker(Theme.colors.surface, 1.05)
+                                                 : Theme.white
                         border.color: Theme.colors.secondary
                         border.width: 1
                     }
