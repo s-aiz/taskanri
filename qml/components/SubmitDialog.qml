@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Controls.Basic as Basic
 import taskanri
 
-Basic.Dialog {
+BaseDialog {
     id: dlg
 
     property bool editing: false
@@ -16,30 +16,6 @@ Basic.Dialog {
     signal submit(string text, string deadline, int priority)
 
     title: editing ? "タスクを編集" : "タスクを追加"
-    modal: true
-    parent: Overlay.overlay
-    x: (parent.width - width) / 2
-    y: (parent.height - height) / 2
-    width: 380
-    padding: 20
-
-    header: Basic.Label {
-        text: dlg.title
-        leftPadding: 20
-        rightPadding: 20
-        topPadding: 18
-        bottomPadding: 8
-        color: Theme.colors.text
-        font.pixelSize: 20
-        font.weight: Font.DemiBold
-    }
-
-    background: Rectangle {
-        color: Theme.colors.surface
-        radius: 10
-        border.color: Theme.colors.secondary
-        border.width: 1
-    }
 
     function isValidDate(value) {
         if (value.length === 0)

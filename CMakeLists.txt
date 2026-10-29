@@ -34,7 +34,9 @@ qt_add_qml_module(apptaskanri
     QML_FILES
         Theme.qml
         Main.qml
-        qml/components/TaskDialog.qml
+        qml/components/BaseDialog.qml
+        qml/components/SubmitDialog.qml
+        qml/components/DeleteConfirmDialog.qml
         qml/components/TaskItem.qml
         RESOURCES
             qml/assets/icons/delete.svg

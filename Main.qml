@@ -45,7 +45,7 @@ ApplicationWindow {
                           : addButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
                                                : Theme.colors.primary
                 }
-                onClicked: dialog.openCreate()
+                onClicked: submitdlg.openCreate()
             }
 
             Item {
@@ -350,132 +350,35 @@ ApplicationWindow {
 
                 onDeleteClicked: {
                     appWindow.pendingDeleteTaskId = taskId
-                    deleteConfirmDialog.open()
+                    deleteconfirmdlg.open()
                 }
                 onCompletionToggled: (id, isCompleted) => taskVM.setTaskCompleted(id, isCompleted)
 
                 onEditClicked: {
                     taskVM.startEdit(taskId)
-                    dialog.openEdit(taskVM.editingTitle(), taskVM.editingDeadline(), taskVM.editingPriority())
+                    submitdlg.openEdit(taskVM.editingTitle(), taskVM.editingDeadline(), taskVM.editingPriority())
                 }
             }
         }
     }
 
-    TaskDialog {
-        id: dialog
+    SubmitDialog {
+        id: submitdlg
 
         onSubmit: (taskTitle, taskDeadline, taskPriority) => {
             const saved = editing
                     ? taskVM.applyEdit(taskTitle, taskDeadline, taskPriority)
                     : taskVM.addTask(taskTitle, taskDeadline, taskPriority)
             if (saved) {
-                dialog.errorMessage = ""
-                dialog.close()
+                submitdlg.errorMessage = ""
+                submitdlg.close()
             } else {
-                dialog.errorMessage = taskVM.errorMessage || "タスクを保存できませんでした。"
+                submitdlg.errorMessage = taskVM.errorMessage || "タスクを保存できませんでした。"
             }
         }
     }
 
-    Basic.Dialog {
-        id: deleteConfirmDialog
-        parent: Overlay.overlay
-        x: (parent.width - width) / 2
-        y: (parent.height - height) / 2
-        title: "タスクの削除"
-        modal: true
-        width: 340
-        padding: 20
-
-        header: Basic.Label {
-            text: deleteConfirmDialog.title
-            leftPadding: 20
-            rightPadding: 20
-            topPadding: 18
-            bottomPadding: 8
-            color: Theme.colors.text
-            font.pixelSize: 18
-            font.weight: Font.DemiBold
-        }
-
-        background: Rectangle {
-            color: Theme.colors.surface
-            radius: 10
-            border.color: Theme.colors.secondary
-            border.width: 1
-        }
-
-        contentItem: Column {
-            width: parent.width
-            spacing: 16
-
-            Text {
-                width: parent.width
-                text: "このタスクを削除しますか？"
-                color: Theme.colors.text
-                wrapMode: Text.Wrap
-            }
-
-            Row {
-                width: parent.width
-                spacing: 8
-
-                Item {
-                    width: parent.width - 216
-                    height: 1
-                }
-
-                Basic.Button {
-                    id: deleteCancelButton
-                    width: 100
-                    height: 42
-                    text: "Cancel"
-                    contentItem: Text {
-                        text: deleteCancelButton.text
-                        font: deleteCancelButton.font
-                        color: Theme.colors.text
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle {
-                        radius: 6
-                        color: deleteCancelButton.down ? Qt.darker(Theme.colors.surface, 1.2)
-                            : deleteCancelButton.hovered ? Qt.darker(Theme.colors.surface, 1.05)
-                                                 : Theme.white
-                        border.color: Theme.colors.secondary
-                        border.width: 1
-                    }
-                    onClicked: deleteConfirmDialog.close()
-                }
-
-                Basic.Button {
-                    id: deleteConfirmButton
-                    width: 100
-                    height: 42
-                    text: "Delete"
-                    font.weight: Font.DemiBold
-                    contentItem: Text {
-                        text: deleteConfirmButton.text
-                        font: deleteConfirmButton.font
-                        color: Theme.onPrimary
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle {
-                        radius: 6
-                        color: deleteConfirmButton.down ? Qt.darker(Theme.colors.primary, 1.12)
-                            : deleteConfirmButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
-                                                : Theme.colors.primary
-                    }
-                    onClicked: {
-                        taskVM.deleteTask(appWindow.pendingDeleteTaskId)
-                        deleteConfirmDialog.close()
-                    }
-                }
-            }
-        }
-
-        onClosed: appWindow.pendingDeleteTaskId = -1
+    DeleteConfirmDialog {
+        id: deleteconfirmdlg
     }
 }
