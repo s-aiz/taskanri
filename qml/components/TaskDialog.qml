@@ -125,23 +125,6 @@ Basic.Dialog {
             width: parent.width
             spacing: 8
 
-            Basic.TextField {
-                id: deadlineInput
-                text: dlg.deadline
-                width: parent.width - 52
-                height: 44
-                readOnly: true
-                placeholderText: "YYYY-MM-DD 期限 (任意)"
-                color: Theme.colors.text
-                placeholderTextColor: Theme.colors.text
-                background: Rectangle {
-                    radius: 6
-                    color: Theme.white
-                    border.color: Theme.colors.secondary
-                    border.width: 1
-                }
-            }
-
             Basic.Button {
                 id: calendarButton
                 width: 44
@@ -166,6 +149,23 @@ Basic.Dialog {
                     border.width: 1
                 }
                 onClicked: dlg.openCalendar()
+            }
+            Rectangle {
+                width: parent.width - 52
+                height: 44
+                radius: 6
+                color: "transparent"
+
+                Text {
+                    id: deadlineInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    verticalAlignment: Text.AlignVCenter
+                    text: dlg.deadline
+                    color: Theme.colors.text
+                    elide: Text.ElideRight
+                }
             }
         }
 
