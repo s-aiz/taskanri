@@ -51,6 +51,7 @@ Rectangle {
             width: 36
             height: parent.height
             text: taskId
+            color: deadlineUrgent ? Theme.onAccent : Theme.colors.text
             verticalAlignment: Text.AlignVCenter
         }
         Text {
@@ -58,7 +59,7 @@ Rectangle {
             height: parent.height
             text: title
             elide: Text.ElideRight
-            color: Theme.colors.text
+            color: deadlineUrgent ? Theme.onAccent : Theme.colors.text
             font.strikeout: completed
             verticalAlignment: Text.AlignVCenter
         }

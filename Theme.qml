@@ -30,6 +30,14 @@ QtObject {
             surface: "#FEFBFF",
             text: "#000000"
         },
+        kel: {
+            primary: "#FFAB00",
+            secondary: "#814600",
+            accent: "#26009D",
+            background: "#FFC836",
+            surface: "#E0E2FF",
+            text: "#000000"
+        },
         snivy: {
             primary: "#B10A0A",
             secondary: "#FFC700",
@@ -63,7 +71,7 @@ QtObject {
             text: "#020B36"
         }
     })
-    readonly property var themeOrder: ["default", "omori", "snivy", "summer", "autumn", "winter"]
+    readonly property var themeOrder: ["default", "omori", "kel", "snivy", "summer", "autumn", "winter"]
 
     property var settings: Settings {
         category: "Appearance"
