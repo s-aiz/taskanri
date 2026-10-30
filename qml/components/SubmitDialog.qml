@@ -101,10 +101,11 @@ BaseDialog {
             width: parent.width
             spacing: 8
 
-            Basic.Button {
+            BaseButton {
                 id: calendarButton
                 width: 44
                 height: 44
+                bgColor: Theme.white
                 Accessible.name: "カレンダーから期限を選択"
                 contentItem: Item {
                     Image {
@@ -115,14 +116,6 @@ BaseDialog {
                         sourceSize: Qt.size(36, 36)
                         fillMode: Image.PreserveAspectFit
                     }
-                }
-                background: Rectangle {
-                    radius: 6
-                      color: calendarButton.down ? Qt.darker(Theme.colors.surface, 1.2)
-                          : calendarButton.hovered ? Qt.darker(Theme.colors.surface, 1.05)
-                                           : Theme.white
-                      border.color:Theme.colors.secondary
-                    border.width: 1
                 }
                 onClicked: dlg.openCalendar()
             }
@@ -200,50 +193,11 @@ BaseDialog {
                 height: 1
             }
 
-            Basic.Button {
-                id: cancelButton
-                width: 100
-                height: 42
-                text: "Cancel"
-                contentItem: Text {
-                    text: cancelButton.text
-                    font: cancelButton.font
-                    color: Theme.colors.text
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    radius: 6
-                      color: cancelButton.down ? Qt.darker(Theme.colors.surface, 1.2)
-                          : cancelButton.hovered ? Qt.darker(Theme.colors.surface, 1.05)
-                                         : Theme.white
-                      border.color: Theme.colors.secondary
-                    border.width: 1
-                }
-                onClicked: {
-                    dlg.close()
-                }
-            }
-
-            Basic.Button {
+            BaseButton {
                 id: submitButton
-                width: 100
-                height: 42
                 text: "OK"
-                font.weight: Font.DemiBold
-                contentItem: Text {
-                    text: submitButton.text
-                    font: submitButton.font
-                    color: Theme.onPrimary
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    radius: 6
-                      color: submitButton.down ? Qt.darker(Theme.colors.primary, 1.12)
-                          : submitButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
-                                         : Theme.colors.primary
-                }
+                textColor: Theme.onPrimary
+                bgColor: Theme.colors.primary
                 onClicked: {
                     var dateText = deadlineInput.text.trim()
                     if (!dlg.isValidDate(dateText)) {
@@ -251,6 +205,13 @@ BaseDialog {
                         return
                     }
                     dlg.submit(input.text, dateText, priorityInput.currentIndex)
+                }
+            }
+            BaseButton {
+                id: cancelButton
+                text: "Cancel"
+                onClicked: {
+                    dlg.close()
                 }
             }
         }
@@ -283,22 +244,13 @@ BaseDialog {
                 height: 36
                 spacing: 8
 
-                Basic.Button {
+                BaseButton {
                     id: previousMonthButton
                     width: 36
                     height: 36
                     text: "‹"
-                    contentItem: Text {
-                        text: previousMonthButton.text
-                        color: Theme.colors.text
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle {
-                        radius: 6
-                        color: previousMonthButton.down || previousMonthButton.hovered
-                               ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
-                    }
+                    bgColor: Theme.colors.surface
+                    borderWidth: 0
                     onClicked: dlg.changeCalendarMonth(-1)
                 }
 
@@ -313,22 +265,13 @@ BaseDialog {
                     verticalAlignment: Text.AlignVCenter
                 }
 
-                Basic.Button {
+                BaseButton {
                     id: nextMonthButton
                     width: 36
                     height: 36
                     text: "›"
-                    contentItem: Text {
-                        text: nextMonthButton.text
-                        color: Theme.colors.text
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle {
-                        radius: 6
-                        color: nextMonthButton.down || nextMonthButton.hovered
-                               ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
-                    }
+                    bgColor: Theme.colors.surface
+                    borderWidth: 0
                     onClicked: dlg.changeCalendarMonth(1)
                 }
             }
@@ -392,24 +335,12 @@ BaseDialog {
                 height: 36
                 spacing: 8
 
-                Basic.Button {
+                BaseButton {
                     id: clearDeadlineButton
-                    width: 100
                     height: 36
                     text: "期限なし"
-                    contentItem: Text {
-                        text: clearDeadlineButton.text
-                        color: Theme.colors.text
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle {
-                        radius: 6
-                        color: clearDeadlineButton.down || clearDeadlineButton.hovered
-                               ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
-                        border.color: Theme.colors.secondary
-                        border.width: 1
-                    }
+                    textColor: Theme.colors.text
+                    bgColor: Theme.colors.surface
                     onClicked: dlg.clearDeadline()
                 }
 
@@ -418,23 +349,12 @@ BaseDialog {
                     height: 1
                 }
 
-                Basic.Button {
+                BaseButton {
                     id: todayButton
-                    width: 100
                     height: 36
                     text: "今日"
-                    contentItem: Text {
-                        text: todayButton.text
-                        color: Theme.onPrimary
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle {
-                        radius: 6
-                        color: todayButton.down ? Qt.darker(Theme.colors.primary, 1.12)
-                              : todayButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
-                                                    : Theme.colors.primary
-                    }
+                    textColor: Theme.onPrimary
+                    bgColor: Theme.colors.primary
                     onClicked: dlg.selectCalendarDate(new Date())
                 }
             }
