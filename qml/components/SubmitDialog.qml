@@ -336,26 +336,22 @@ BaseDialog {
                 spacing: 8
 
                 BaseButton {
-                    id: clearDeadlineButton
-                    height: 36
-                    text: "期限なし"
-                    textColor: Theme.colors.text
-                    bgColor: Theme.colors.surface
-                    onClicked: dlg.clearDeadline()
-                }
-
-                Item {
-                    width: parent.width - 216
-                    height: 1
-                }
-
-                BaseButton {
                     id: todayButton
                     height: 36
                     text: "今日"
                     textColor: Theme.onPrimary
                     bgColor: Theme.colors.primary
                     onClicked: dlg.selectCalendarDate(new Date())
+                }
+                Item {
+                    width: parent.width - 216
+                    height: 1
+                }
+                BaseButton {
+                    id: clearDeadlineButton
+                    height: 36
+                    text: "期限なし"
+                    onClicked: dlg.clearDeadline()
                 }
             }
         }

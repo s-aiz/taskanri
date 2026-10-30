@@ -46,6 +46,14 @@ QtObject {
             surface: "#F5EE94",
             text: "#000000"
         },
+        spring: {
+            primary: "#FF9B9B",
+            secondary: "#58C0E7",
+            accent: "#22BA5A",
+            background: "#A9FF8F",
+            surface: "#F8FF90",
+            text: "#000000"
+        },
         summer: {
             primary: "#FF8D00",
             secondary: "#007EA7",
@@ -55,23 +63,23 @@ QtObject {
             text: "#153243"
         },
         autumn: {
-            primary: "#7A4E2D",
-            secondary: "#C26D3A",
-            accent: "#E9A03B",
-            background: "#F2C11B",
-            surface: "#FFFFFF",
-            text: "#3D2B1F"
+            primary: "#4F3711",
+            secondary: "#986B27",
+            accent: "#7FB4FB",
+            background: "#EBB930",
+            surface: "#FBDE96",
+            text: "#000000"
         },
         winter: {
             primary: "#230745",
-            secondary: "#D6FFFB",
+            secondary: "#FFFFFF",
             accent: "#B3E3F4",
             background: "#E3E3FF",
-            surface: "#FFFFFF",
+            surface: "#D6FFFB",
             text: "#020B36"
         }
     })
-    readonly property var themeOrder: ["default", "omori", "kel", "snivy", "summer", "autumn", "winter"]
+    readonly property var themeOrder: ["default", "omori", "kel", "snivy", "spring", "summer", "autumn", "winter"]
 
     property var settings: Settings {
         category: "Appearance"
