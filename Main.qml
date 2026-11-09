@@ -48,6 +48,33 @@ ApplicationWindow {
                 onClicked: submitdlg.openCreate()
             }
 
+            Basic.Button {
+                id: exportButton
+                width: 48
+                height: 48
+                Accessible.name: "タスク一覧をエクスポート"
+                contentItem: Item {
+                    Image {
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+                        sourceSize: Qt.size(48, 48)
+                        source: "qml/assets/icons/export.svg"
+                        fillMode: Image.PreserveAspectFit
+                    }
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: exportButton.down ? Qt.darker(Theme.colors.primary, 1.12)
+                          : exportButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
+                                                  : Theme.colors.primary
+                }
+                onClicked: {
+                    if (taskVM.exportTasks())
+                        exportSuccessDialog.open()
+                }
+            }
+
             Item {
                 width: 156
                 height: parent.height
@@ -380,5 +407,36 @@ ApplicationWindow {
 
     DeleteConfirmDialog {
         id: deleteconfirmdlg
+    }
+
+    BaseDialog {
+        id: exportSuccessDialog
+        title: "エクスポート"
+
+        contentItem: Column {
+            width: parent.width
+            spacing: 16
+
+            Text {
+                width: parent.width
+                text: "tasks.json にタスク一覧を出力完了"
+                color: Theme.colors.text
+                wrapMode: Text.Wrap
+            }
+
+            Row {
+                width: parent.width
+
+                Item {
+                    width: parent.width - 108
+                    height: 1
+                }
+
+                BaseButton {
+                    text: "OK"
+                    onClicked: exportSuccessDialog.close()
+                }
+            }
+        }
     }
 }

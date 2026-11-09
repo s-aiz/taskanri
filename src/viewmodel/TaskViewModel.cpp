@@ -59,6 +59,18 @@ bool TaskViewModel::addTask(QString title, QString deadline, int priority) {
     return true;
 }
 
+bool TaskViewModel::exportTasks() {
+    QList<Task> tasks;
+    QString error;
+    if (!m_repository.loadTasks(tasks, &error)
+        || !m_exportService.exportTasks(tasks, &error)) {
+        setErrorMessage(error);
+        return false;
+    }
+    setErrorMessage(QString());
+    return true;
+}
+
 void TaskViewModel::deleteTask(int id) {
     QString error;
     if (!m_repository.removeTask(id, &error)) {

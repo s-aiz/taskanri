@@ -19,11 +19,15 @@ qt_add_executable(apptaskanri
     src/model/TaskFilterProxyModel.cpp
     src/viewmodel/TaskViewModel.cpp
     src/repository/TaskRepository.cpp
+    src/service/ExportService.cpp
+    src/service/TaskJsonCodec.cpp
     src/model/Task.h
     src/model/TaskListModel.h
     src/model/TaskFilterProxyModel.h
     src/viewmodel/TaskViewModel.h
     src/repository/TaskRepository.h
+    src/service/ExportService.h
+    src/service/TaskJsonCodec.h
 )
 
 set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -48,6 +52,7 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/calendar.svg
             qml/assets/icons/arrows.svg
             qml/assets/icons/palette.svg
+            qml/assets/icons/export.svg
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
