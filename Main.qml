@@ -49,6 +49,36 @@ ApplicationWindow {
             }
 
             Basic.Button {
+                id: importButton
+                width: 48
+                height: 48
+                Accessible.name: "タスク一覧をインポート"
+                contentItem: Item {
+                    Image {
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+                        sourceSize: Qt.size(48, 48)
+                        source: "qml/assets/icons/import.svg"
+                        fillMode: Image.PreserveAspectFit
+                    }
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: importButton.down ? Qt.darker(Theme.colors.primary, 1.12)
+                          : importButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
+                                                  : Theme.colors.primary
+                }
+                onClicked: {
+                    if (taskVM.importTasks()) {
+                        messageDialog.title = "インポート"
+                        messageDialog.messageText = "タスク一覧を取り込みました"
+                        messageDialog.open()
+                    }
+                }
+            }
+
+            Basic.Button {
                 id: exportButton
                 width: 48
                 height: 48
@@ -70,8 +100,11 @@ ApplicationWindow {
                                                   : Theme.colors.primary
                 }
                 onClicked: {
-                    if (taskVM.exportTasks())
-                        exportSuccessDialog.open()
+                    if (taskVM.exportTasks()) {
+                        messageDialog.title = "エクスポート"
+                        messageDialog.messageText = "tasks.json にタスク一覧を出力完了"
+                        messageDialog.open()
+                    }
                 }
             }
 
@@ -409,34 +442,7 @@ ApplicationWindow {
         id: deleteconfirmdlg
     }
 
-    BaseDialog {
-        id: exportSuccessDialog
-        title: "エクスポート"
-
-        contentItem: Column {
-            width: parent.width
-            spacing: 16
-
-            Text {
-                width: parent.width
-                text: "tasks.json にタスク一覧を出力完了"
-                color: Theme.colors.text
-                wrapMode: Text.Wrap
-            }
-
-            Row {
-                width: parent.width
-
-                Item {
-                    width: parent.width - 108
-                    height: 1
-                }
-
-                BaseButton {
-                    text: "OK"
-                    onClicked: exportSuccessDialog.close()
-                }
-            }
-        }
+    MessageDialog {
+        id: messageDialog
     }
 }

@@ -20,6 +20,7 @@ qt_add_executable(apptaskanri
     src/viewmodel/TaskViewModel.cpp
     src/repository/TaskRepository.cpp
     src/service/ExportService.cpp
+    src/service/ImportService.cpp
     src/service/TaskJsonCodec.cpp
     src/model/Task.h
     src/model/TaskListModel.h
@@ -27,6 +28,7 @@ qt_add_executable(apptaskanri
     src/viewmodel/TaskViewModel.h
     src/repository/TaskRepository.h
     src/service/ExportService.h
+    src/service/ImportService.h
     src/service/TaskJsonCodec.h
 )
 
@@ -42,6 +44,7 @@ qt_add_qml_module(apptaskanri
         qml/components/SubmitDialog.qml
         qml/components/DeleteConfirmDialog.qml
         qml/components/BaseButton.qml
+        qml/components/MessageDialog.qml
         qml/components/TaskItem.qml
         RESOURCES
             qml/assets/icons/delete.svg
@@ -53,6 +56,7 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/arrows.svg
             qml/assets/icons/palette.svg
             qml/assets/icons/export.svg
+            qml/assets/icons/import.svg
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

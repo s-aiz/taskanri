@@ -114,6 +114,36 @@ bool TaskRepository::loadTasks(QList<Task> &tasks, QString *error) const {
     return true;
 }
 
+bool TaskRepository::replaceTasks(QList<Task> &tasks, QString *error) {
+    if (!m_database.transaction()) {
+        setError(error, m_database.lastError().text());
+        return false;
+    }
+
+    QSqlQuery clearQuery(m_database);
+    if (!clearQuery.exec("DELETE FROM tasks")) {
+        const QString message = clearQuery.lastError().text();
+        m_database.rollback();
+        setError(error, message);
+        return false;
+    }
+
+    for (Task &task : tasks) {
+        if (!insertTask(task, error)) {
+            m_database.rollback();
+            return false;
+        }
+    }
+
+    if (!m_database.commit()) {
+        const QString message = m_database.lastError().text();
+        m_database.rollback();
+        setError(error, message);
+        return false;
+    }
+    return true;
+}
+
 bool TaskRepository::insertTask(Task &task, QString *error) {
     QSqlQuery query(m_database);
     query.prepare("INSERT INTO tasks (title, completed, deadline, priority) "

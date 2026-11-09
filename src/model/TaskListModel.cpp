@@ -44,6 +44,12 @@ void TaskListModel::addTask(const Task& task) {
     endInsertRows();
 }
 
+void TaskListModel::replaceTasks(const QList<Task> &tasks) {
+    beginResetModel();
+    m_tasks = tasks;
+    endResetModel();
+}
+
 void TaskListModel::removeTask(int id) {
     for (int i = 0; i < m_tasks.size(); ++i) {
         if (m_tasks[i].id == id) {

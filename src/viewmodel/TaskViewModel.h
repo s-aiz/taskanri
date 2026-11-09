@@ -5,6 +5,7 @@
 #include "../model/TaskListModel.h"
 #include "../repository/TaskRepository.h"
 #include "../service/ExportService.h"
+#include "../service/ImportService.h"
 
 class TaskViewModel : public QObject
 {
@@ -35,6 +36,7 @@ public:
     TaskFilterProxyModel* model();
 
     Q_INVOKABLE bool addTask(QString title, QString deadline, int priority);
+    Q_INVOKABLE bool importTasks();
     Q_INVOKABLE bool exportTasks();
     Q_INVOKABLE void deleteTask(int id);
     Q_INVOKABLE void setTaskCompleted(int id, bool completed);
@@ -59,6 +61,7 @@ private:
 
     TaskRepository m_repository;
     ExportService m_exportService;
+    ImportService m_importService;
     TaskListModel m_model;
     TaskFilterProxyModel m_filteredModel;
     int m_editingTaskId = -1;

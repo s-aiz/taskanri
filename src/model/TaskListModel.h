@@ -30,6 +30,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     void addTask(const Task& task);
+    void replaceTasks(const QList<Task> &tasks);
     void updateTask(const Task& task);
     void removeTask(int id);
     void sortTasks(SortOrder sortOrder, bool ascending);

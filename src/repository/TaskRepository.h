@@ -13,6 +13,7 @@ public:
 
     bool initialize(bool *isNewDatabase, QString *error);
     bool loadTasks(QList<Task> &tasks, QString *error) const;
+    bool replaceTasks(QList<Task> &tasks, QString *error);
     bool insertTask(Task &task, QString *error);
     bool updateTask(const Task &task, QString *error);
     bool removeTask(int id, QString *error);

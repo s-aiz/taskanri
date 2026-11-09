@@ -71,6 +71,21 @@ bool TaskViewModel::exportTasks() {
     return true;
 }
 
+bool TaskViewModel::importTasks() {
+    QList<Task> tasks;
+    QString error;
+    if (!m_importService.importTasks(tasks, &error)
+        || !m_repository.replaceTasks(tasks, &error)) {
+        setErrorMessage(error);
+        return false;
+    }
+
+    m_model.replaceTasks(tasks);
+    m_model.sortTasks(m_sortOrder, m_sortAscending);
+    setErrorMessage(QString());
+    return true;
+}
+
 void TaskViewModel::deleteTask(int id) {
     QString error;
     if (!m_repository.removeTask(id, &error)) {
