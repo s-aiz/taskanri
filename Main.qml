@@ -37,13 +37,7 @@ ApplicationWindow {
                 Accessible.name: "タスクのインポート"
                 ToolTip.text: "タスクのインポート"
                 iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/import.svg"
-                onClicked: {
-                    if (taskVM.importTasks()) {
-                        messageDialog.title = "タスクのインポート"
-                        messageDialog.messageText = "タスクを取り込みました"
-                        messageDialog.open()
-                    }
-                }
+                onClicked: importConfirmDialog.open()
             }
 
             IconButton {
@@ -51,13 +45,7 @@ ApplicationWindow {
                 Accessible.name: "タスクのエクスポート"
                 ToolTip.text: "タスクのエクスポート"
                 iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/export.svg"
-                onClicked: {
-                    if (taskVM.exportTasks()) {
-                        messageDialog.title = "タスクのエクスポート"
-                        messageDialog.messageText = "tasks.json にタスクを出力しました"
-                        messageDialog.open()
-                    }
-                }
+                onClicked: exportConfirmDialog.open()
             }
 
             Item {
@@ -129,7 +117,7 @@ ApplicationWindow {
                         width: 18
                         height: 18
                         sourceSize: Qt.size(36, 36)
-                        source: "qml/assets/icons/sort.svg"
+                        source: "qrc:/qt/qml/taskanri/qml/assets/icons/sort.svg"
                         fillMode: Image.PreserveAspectFit
                     }
                 }
@@ -186,7 +174,7 @@ ApplicationWindow {
                             width: 18
                             height: 18
                             sourceSize: Qt.size(36, 36)
-                            source: "qml/assets/icons/arrows.svg"
+                            source: "qrc:/qt/qml/taskanri/qml/assets/icons/arrows.svg"
                             fillMode: Image.PreserveAspectFit
                         }
                     }
@@ -211,7 +199,7 @@ ApplicationWindow {
                         width: 18
                         height: 18
                         sourceSize: Qt.size(36, 36)
-                        source: "qml/assets/icons/filter.svg"
+                        source: "qrc:/qt/qml/taskanri/qml/assets/icons/filter.svg"
                         fillMode: Image.PreserveAspectFit
                     }
                 }
@@ -376,6 +364,36 @@ ApplicationWindow {
 
     DeleteConfirmDialog {
         id: deleteconfirmdlg
+    }
+
+    ConfirmDialog {
+        id: importConfirmDialog
+        title: "タスクのインポート"
+        messageText: "タスクをインポートしますか？"
+        onConfirmed: {
+            Qt.callLater(function() {
+                if (taskVM.importTasks()) {
+                    messageDialog.title = importConfirmDialog.title
+                    messageDialog.messageText = "タスクを取り込みました"
+                    messageDialog.open()
+                }
+            })
+        }
+    }
+
+    ConfirmDialog {
+        id: exportConfirmDialog
+        title: "タスクのエクスポート"
+        messageText: "タスクをエクスポートしますか？"
+        onConfirmed: {
+            Qt.callLater(function() {
+                if (taskVM.exportTasks()) {
+                    messageDialog.title = exportConfirmDialog.title
+                    messageDialog.messageText = "tasks.json にタスクを出力しました"
+                    messageDialog.open()
+                }
+            })
+        }
     }
 
     MessageDialog {
