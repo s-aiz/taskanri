@@ -24,85 +24,37 @@ ApplicationWindow {
             height: 48
             spacing: 8
 
-            Basic.Button {
+            IconButton {
                 id: addButton
-                width: 48
-                height: 48
                 Accessible.name: "タスク追加"
-                contentItem: Item {
-                    Image {
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        sourceSize: Qt.size(48, 48)
-                        source: "qml/assets/icons/add.svg"
-                        fillMode: Image.PreserveAspectFit
-                    }
-                }
-                background: Rectangle {
-                    radius: 8
-                    color: addButton.down ? Qt.darker(Theme.colors.primary, 1.12)
-                          : addButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
-                                               : Theme.colors.primary
-                }
+                ToolTip.text: "タスク追加"
+                iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/add.svg"
                 onClicked: submitdlg.openCreate()
             }
 
-            Basic.Button {
+            IconButton {
                 id: importButton
-                width: 48
-                height: 48
-                Accessible.name: "タスク一覧をインポート"
-                contentItem: Item {
-                    Image {
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        sourceSize: Qt.size(48, 48)
-                        source: "qml/assets/icons/import.svg"
-                        fillMode: Image.PreserveAspectFit
-                    }
-                }
-                background: Rectangle {
-                    radius: 8
-                    color: importButton.down ? Qt.darker(Theme.colors.primary, 1.12)
-                          : importButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
-                                                  : Theme.colors.primary
-                }
+                Accessible.name: "タスクのインポート"
+                ToolTip.text: "タスクのインポート"
+                iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/import.svg"
                 onClicked: {
                     if (taskVM.importTasks()) {
-                        messageDialog.title = "インポート"
-                        messageDialog.messageText = "タスク一覧を取り込みました"
+                        messageDialog.title = "タスクのインポート"
+                        messageDialog.messageText = "タスクを取り込みました"
                         messageDialog.open()
                     }
                 }
             }
 
-            Basic.Button {
+            IconButton {
                 id: exportButton
-                width: 48
-                height: 48
-                Accessible.name: "タスク一覧をエクスポート"
-                contentItem: Item {
-                    Image {
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        sourceSize: Qt.size(48, 48)
-                        source: "qml/assets/icons/export.svg"
-                        fillMode: Image.PreserveAspectFit
-                    }
-                }
-                background: Rectangle {
-                    radius: 8
-                    color: exportButton.down ? Qt.darker(Theme.colors.primary, 1.12)
-                          : exportButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
-                                                  : Theme.colors.primary
-                }
+                Accessible.name: "タスクのエクスポート"
+                ToolTip.text: "タスクのエクスポート"
+                iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/export.svg"
                 onClicked: {
                     if (taskVM.exportTasks()) {
-                        messageDialog.title = "エクスポート"
-                        messageDialog.messageText = "tasks.json にタスク一覧を出力完了"
+                        messageDialog.title = "タスクのエクスポート"
+                        messageDialog.messageText = "tasks.json にタスクを出力しました"
                         messageDialog.open()
                     }
                 }
@@ -116,27 +68,11 @@ ApplicationWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
 
-                    Basic.Button {
+                    IconButton {
                         id: themeButton
-                        width: 48
-                        height: 48
                         Accessible.name: "テーマ変更"
-                        contentItem: Item {
-                            Image {
-                                anchors.centerIn: parent
-                                width: 24
-                                height: 24
-                                sourceSize: Qt.size(48, 48)
-                                source: "qml/assets/icons/palette.svg"
-                                fillMode: Image.PreserveAspectFit
-                            }
-                        }
-                        background: Rectangle {
-                            radius: 8
-                            color: themeButton.down ? Qt.darker(Theme.colors.primary, 1.12)
-                                  : themeButton.hovered ? Qt.lighter(Theme.colors.primary, 1.12)
-                                                        : Theme.colors.primary
-                        }
+                        ToolTip.text: "テーマ変更"
+                        iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/palette.svg"
                         onClicked: Theme.nextTheme()
                     }
 

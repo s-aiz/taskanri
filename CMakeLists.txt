@@ -44,6 +44,7 @@ qt_add_qml_module(apptaskanri
         qml/components/SubmitDialog.qml
         qml/components/DeleteConfirmDialog.qml
         qml/components/BaseButton.qml
+        qml/components/IconButton.qml
         qml/components/MessageDialog.qml
         qml/components/TaskItem.qml
         RESOURCES
