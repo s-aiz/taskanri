@@ -11,6 +11,7 @@ Basic.Button {
     ToolTip.visible: hovered
     ToolTip.delay: 1000
     ToolTip.text: ""
+    ToolTip.timeout: 3000
     contentItem: Item {
         Image {
             anchors.centerIn: parent

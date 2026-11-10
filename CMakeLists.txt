@@ -48,6 +48,8 @@ qt_add_qml_module(apptaskanri
         qml/components/BaseButton.qml
         qml/components/IconButton.qml
         qml/components/TaskItem.qml
+        qml/components/FocusModeDialog.qml
+        qml/components/MotivationalCharacter.qml
         RESOURCES
             qml/assets/icons/delete.svg
             qml/assets/icons/edit.svg
@@ -59,6 +61,7 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/palette.svg
             qml/assets/icons/export.svg
             qml/assets/icons/import.svg
+            qml/assets/icons/kokeko.svg
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

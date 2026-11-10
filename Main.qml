@@ -268,7 +268,7 @@ ApplicationWindow {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: parent.width - 348
+                    width: parent.width - 390
                     height: parent.height
                     text: "タスク"
                     font.bold: true
@@ -304,7 +304,7 @@ ApplicationWindow {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    width: 78
+                    width: 120
                     height: parent.height
                     text: "操作"
                     font.bold: true
@@ -342,6 +342,7 @@ ApplicationWindow {
                     taskVM.startEdit(taskId)
                     submitdlg.openEdit(taskVM.editingTitle(), taskVM.editingDeadline(), taskVM.editingPriority())
                 }
+                onFocusModeRequested: (taskTitle) => focusModeDialog.openForTask(taskTitle)
             }
         }
     }
@@ -364,6 +365,10 @@ ApplicationWindow {
 
     DeleteConfirmDialog {
         id: deleteconfirmdlg
+    }
+
+    FocusModeDialog {
+        id: focusModeDialog
     }
 
     ConfirmDialog {

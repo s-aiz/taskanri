@@ -27,6 +27,7 @@ Rectangle {
     signal deleteClicked
     signal editClicked
     signal completionToggled(int id, bool isCompleted)
+    signal focusModeRequested(string taskTitle)
 
     height: 44
             color: completed ? Qt.darker(Theme.colors.surface, 1.5)
@@ -55,7 +56,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            width: parent.width - 348
+            width: parent.width - 390
             height: parent.height
             text: title
             elide: Text.ElideRight
@@ -149,6 +150,31 @@ Rectangle {
                           : editButton.hovered ? Qt.darker(Theme.colors.surface, 1.05) : "transparent"
                 }
                 onClicked: editClicked()
+            }
+        }
+        Item {
+            width: 36
+            height: parent.height
+            Basic.Button {
+                id: focusModeButton
+                anchors.centerIn: parent
+                width: 36
+                height: 36
+                Accessible.name: "とにかくやれ！モード"
+                contentItem: Image {
+                    source: "../assets/icons/kokeko.svg"
+                    width: 18
+                    height: 18
+                    sourceSize: Qt.size(36, 36)
+                    fillMode: Image.PreserveAspectFit
+                    anchors.centerIn: parent
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: focusModeButton.down ? Qt.darker(Theme.colors.surface, 1.2)
+                        : focusModeButton.hovered ? Qt.darker(Theme.colors.surface, 1.05) : "transparent"
+                }
+                onClicked: focusModeRequested(root.title)
             }
         }
         Item {
