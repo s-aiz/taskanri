@@ -6,6 +6,7 @@ Item {
 
     property url imageSource: ""
     property bool bouncing: false
+    property bool celebrating: false
 
     width: 180
     height: 180
@@ -13,11 +14,13 @@ Item {
     Image {
         id: characterImage
         property real bounceOffset: 0
+        property real horizontalOffset: 0
         anchors.fill: parent
         source: root.imageSource
         sourceSize: Qt.size(360, 360)
         fillMode: Image.PreserveAspectFit
         transform: Translate {
+            x: characterImage.horizontalOffset
             y: characterImage.bounceOffset
         }
 
@@ -42,11 +45,51 @@ Item {
             PauseAnimation { duration: 120 }
         }
 
+        SequentialAnimation {
+            running: root.celebrating
+            loops: Animation.Infinite
+
+            NumberAnimation {
+                target: characterImage
+                property: "horizontalOffset"
+                to: -28
+                duration: 460
+                easing.type: Easing.OutQuad
+            }
+            PauseAnimation { duration: 120 }
+            NumberAnimation {
+                target: characterImage
+                property: "horizontalOffset"
+                to: 0
+                duration: 460
+                easing.type: Easing.InQuad
+            }
+            NumberAnimation {
+                target: characterImage
+                property: "horizontalOffset"
+                to: 28
+                duration: 460
+                easing.type: Easing.OutQuad
+            }
+            PauseAnimation { duration: 120 }
+            NumberAnimation {
+                target: characterImage
+                property: "horizontalOffset"
+                to: 0
+                duration: 460
+                easing.type: Easing.InQuad
+            }
+        }
+
         Connections {
             target: root
             function onBouncingChanged() {
                 if (!root.bouncing)
                     characterImage.bounceOffset = 0
+            }
+            function onCelebratingChanged() {
+                if (!root.celebrating)
+                    characterImage.horizontalOffset = 0
             }
         }
     }

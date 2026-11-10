@@ -49,105 +49,118 @@ BaseDialog {
         }
     }
 
-    contentItem: Column {
-        width: parent.width
-        spacing: 10
+    contentItem: Item {
+        implicitWidth: 380
+        implicitHeight: contentColumn.implicitHeight
 
-        CharacterSpeechBubble {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: root.speechForState()
+        CompletionEffects {
+            id: completionEffects
+            active: root.sessionState === "completed"
+            z: 0
         }
 
-        Rectangle {
+        Column {
+            id: contentColumn
             width: parent.width
-            height: 12
-            visible: root.sessionState === "running" || root.sessionState === "expired"
-            radius: height / 2
-            color: Theme.colors.secondary
+            spacing: 10
+            z: 1
+
+            CharacterSpeechBubble {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.speechForState()
+            }
 
             Rectangle {
-                width: parent.width * root.remainingFraction
-                height: parent.height
+                width: parent.width
+                height: 12
+                visible: root.sessionState === "running" || root.sessionState === "expired"
                 radius: height / 2
-                color: Theme.colors.primary
-                Behavior on width { NumberAnimation { duration: 250 } }
-            }
-        }
+                color: Theme.colors.background
 
-        MotivationalCharacter {
-            anchors.horizontalCenter: parent.horizontalCenter
-            imageSource: "qrc:/qt/qml/taskanri/qml/assets/icons/kokeko.svg"
-            bouncing: root.sessionState === "running"
-        }
-
-        Basic.SpinBox {
-            id: durationSelector
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: root.sessionState === "idle"
-            from: 1
-            to: 120
-            value: root.durationMinutes
-            editable: false
-            Accessible.name: "タイマー時間（分）"
-            onValueModified: root.durationMinutes = value
-            background: Rectangle {
-                radius: 6
-                color: Theme.colors.surface
-                border.color: Theme.colors.secondary
-                border.width: 1
-            }
-            contentItem: Text {
-                text: durationSelector.value + " 分"
-                color: Theme.colors.text
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                leftPadding: 8
-                rightPadding: 8
-            }
-        }
-
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: root.sessionState === "running" || root.sessionState === "expired"
-            text: root.formatTime(root.remainingSeconds)
-            color: Theme.colors.text
-            font.pixelSize: 32
-            font.bold: true
-        }
-
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 8
-
-            BaseButton {
-                visible: root.sessionState === "idle"
-                text: "はじめ！"
-                textColor: Theme.onPrimary
-                bgColor: Theme.colors.primary
-                onClicked: root.startSession()
-            }
-
-            BaseButton {
-                visible: root.sessionState === "running" || root.sessionState === "expired"
-                text: "やめる"
-                onClicked: root.close()
-            }
-
-            BaseButton {
-                visible: root.sessionState === "running" || root.sessionState === "expired"
-                text: "おわり！"
-                textColor: Theme.onPrimary
-                bgColor: Theme.colors.primary
-                onClicked: {
-                    timer.stop()
-                    root.sessionState = "completed"
+                Rectangle {
+                    width: parent.width * root.remainingFraction
+                    height: parent.height
+                    radius: height / 2
+                    color: Theme.colors.primary
                 }
             }
 
-            BaseButton {
-                visible: root.sessionState === "completed"
-                text: "閉じる"
-                onClicked: root.close()
+            MotivationalCharacter {
+                anchors.horizontalCenter: parent.horizontalCenter
+                imageSource: "qrc:/qt/qml/taskanri/qml/assets/icons/kokeko.svg"
+                bouncing: root.sessionState === "running" || root.sessionState === "completed"
+                celebrating: root.sessionState === "completed"
+            }
+
+            Basic.SpinBox {
+                id: durationSelector
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.sessionState === "idle"
+                from: 1
+                to: 120
+                value: root.durationMinutes
+                editable: false
+                Accessible.name: "タイマー時間（分）"
+                onValueModified: root.durationMinutes = value
+                background: Rectangle {
+                    radius: 6
+                    color: Theme.colors.surface
+                    border.color: Theme.colors.secondary
+                    border.width: 1
+                }
+                contentItem: Text {
+                    text: durationSelector.value + " 分"
+                    color: Theme.colors.text
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: 8
+                    rightPadding: 8
+                }
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.sessionState === "running" || root.sessionState === "expired"
+                text: root.formatTime(root.remainingSeconds)
+                color: Theme.colors.text
+                font.pixelSize: 32
+                font.bold: true
+            }
+
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 8
+
+                BaseButton {
+                    visible: root.sessionState === "idle"
+                    text: "はじめ！"
+                    textColor: Theme.onPrimary
+                    bgColor: Theme.colors.primary
+                    onClicked: root.startSession()
+                }
+
+                BaseButton {
+                    visible: root.sessionState === "running" || root.sessionState === "expired"
+                    text: "やめる"
+                    onClicked: root.close()
+                }
+
+                BaseButton {
+                    visible: root.sessionState === "running" || root.sessionState === "expired"
+                    text: "おわり！"
+                    textColor: Theme.onPrimary
+                    bgColor: Theme.colors.primary
+                    onClicked: {
+                        timer.stop()
+                        root.sessionState = "completed"
+                    }
+                }
+
+                BaseButton {
+                    visible: root.sessionState === "completed"
+                    text: "閉じる"
+                    onClicked: root.close()
+                }
             }
         }
     }
