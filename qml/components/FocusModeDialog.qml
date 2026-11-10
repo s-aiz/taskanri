@@ -1,22 +1,32 @@
 import QtQuick
+import QtQuick.Controls.Basic as Basic
 import taskanri
 
 BaseDialog {
     id: root
 
     property string taskTitle: ""
-    property int durationSeconds: 10 * 60
+    property int durationMinutes: 10
+    property int durationSeconds: durationMinutes * 60
     property int remainingSeconds: durationSeconds
-    property bool started: false
+    property string sessionState: "idle"
+    readonly property real remainingFraction: durationSeconds > 0
+                                               ? remainingSeconds / durationSeconds : 0
 
     width: 440
     title: "タスク消化モード"
 
     function openForTask(title) {
         taskTitle = title
-        started = false
+        sessionState = "idle"
         remainingSeconds = durationSeconds
         open()
+    }
+
+    function startSession() {
+        remainingSeconds = durationSeconds
+        sessionState = "running"
+        timer.start()
     }
 
     function formatTime(seconds) {
@@ -26,25 +36,83 @@ BaseDialog {
                 + (remainder < 10 ? "0" : "") + remainder
     }
 
+    function speechForState() {
+        switch (sessionState) {
+        case "running":
+            return "とにかくやれ！"
+        case "expired":
+            return "おわったか？"
+        case "completed":
+            return "よくやった！"
+        default:
+            return taskTitle + "の準備はいいか？"
+        }
+    }
+
     contentItem: Column {
         width: parent.width
-        spacing: 12
+        spacing: 10
+
+        CharacterSpeechBubble {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.speechForState()
+        }
+
+        Rectangle {
+            width: parent.width
+            height: 12
+            visible: root.sessionState === "running" || root.sessionState === "expired"
+            radius: height / 2
+            color: Theme.colors.secondary
+
+            Rectangle {
+                width: parent.width * root.remainingFraction
+                height: parent.height
+                radius: height / 2
+                color: Theme.colors.primary
+                Behavior on width { NumberAnimation { duration: 250 } }
+            }
+        }
 
         MotivationalCharacter {
             anchors.horizontalCenter: parent.horizontalCenter
             imageSource: "qrc:/qt/qml/taskanri/qml/assets/icons/kokeko.svg"
-            speech: root.started ? "とにかくやれ！" : root.taskTitle + "の準備はいいか？"
-            bouncing: timer.running
+            bouncing: root.sessionState === "running"
+        }
+
+        Basic.SpinBox {
+            id: durationSelector
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root.sessionState === "idle"
+            from: 1
+            to: 120
+            value: root.durationMinutes
+            editable: false
+            Accessible.name: "タイマー時間（分）"
+            onValueModified: root.durationMinutes = value
+            background: Rectangle {
+                radius: 6
+                color: Theme.colors.surface
+                border.color: Theme.colors.secondary
+                border.width: 1
+            }
+            contentItem: Text {
+                text: durationSelector.value + " 分"
+                color: Theme.colors.text
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                leftPadding: 8
+                rightPadding: 8
+            }
         }
 
         Text {
-            width: parent.width
-            visible: root.started
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root.sessionState === "running" || root.sessionState === "expired"
             text: root.formatTime(root.remainingSeconds)
             color: Theme.colors.text
             font.pixelSize: 32
             font.bold: true
-            horizontalAlignment: Text.AlignHCenter
         }
 
         Row {
@@ -52,35 +120,34 @@ BaseDialog {
             spacing: 8
 
             BaseButton {
-                visible: !root.started
+                visible: root.sessionState === "idle"
                 text: "はじめ！"
                 textColor: Theme.onPrimary
                 bgColor: Theme.colors.primary
-                onClicked: {
-                    root.started = true
-                    root.remainingSeconds = root.durationSeconds
-                    timer.start()
-                }
+                onClicked: root.startSession()
             }
 
             BaseButton {
-                visible: root.started
+                visible: root.sessionState === "running" || root.sessionState === "expired"
                 text: "やめる"
-                onClicked: {
-                    timer.stop()
-                    root.close()
-                }
+                onClicked: root.close()
             }
 
             BaseButton {
-                visible: root.started
+                visible: root.sessionState === "running" || root.sessionState === "expired"
                 text: "おわり！"
                 textColor: Theme.onPrimary
                 bgColor: Theme.colors.primary
                 onClicked: {
                     timer.stop()
-                    root.close()
+                    root.sessionState = "completed"
                 }
+            }
+
+            BaseButton {
+                visible: root.sessionState === "completed"
+                text: "閉じる"
+                onClicked: root.close()
             }
         }
     }
@@ -92,14 +159,16 @@ BaseDialog {
         onTriggered: {
             if (root.remainingSeconds > 0)
                 root.remainingSeconds -= 1
-            if (root.remainingSeconds === 0)
+            if (root.remainingSeconds === 0) {
                 stop()
+                root.sessionState = "expired"
+            }
         }
     }
 
     onClosed: {
         timer.stop()
-        started = false
+        sessionState = "idle"
         remainingSeconds = durationSeconds
     }
 }

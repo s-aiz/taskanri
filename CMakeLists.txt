@@ -50,6 +50,7 @@ qt_add_qml_module(apptaskanri
         qml/components/TaskItem.qml
         qml/components/FocusModeDialog.qml
         qml/components/MotivationalCharacter.qml
+        qml/components/CharacterSpeechBubble.qml
         RESOURCES
             qml/assets/icons/delete.svg
             qml/assets/icons/edit.svg
