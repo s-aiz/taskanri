@@ -54,7 +54,7 @@ Item {
                 property: "horizontalOffset"
                 to: -28
                 duration: 460
-                easing.type: Easing.OutQuad
+                easing.type: Easing.OutCurve
             }
             PauseAnimation { duration: 120 }
             NumberAnimation {
@@ -62,14 +62,14 @@ Item {
                 property: "horizontalOffset"
                 to: 0
                 duration: 460
-                easing.type: Easing.InQuad
+                easing.type: Easing.Linear
             }
             NumberAnimation {
                 target: characterImage
                 property: "horizontalOffset"
                 to: 28
                 duration: 460
-                easing.type: Easing.OutQuad
+                easing.type: Easing.OutCurve
             }
             PauseAnimation { duration: 120 }
             NumberAnimation {
@@ -77,7 +77,7 @@ Item {
                 property: "horizontalOffset"
                 to: 0
                 duration: 460
-                easing.type: Easing.InQuad
+                easing.type: Easing.Linear
             }
         }
 
