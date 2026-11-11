@@ -46,6 +46,7 @@ qt_add_qml_module(apptaskanri
         qml/components/ConfirmDialog.qml
         qml/components/DeleteConfirmDialog.qml
         qml/components/BaseButton.qml
+        qml/components/RepeatingButton.qml
         qml/components/IconButton.qml
         qml/components/TaskItem.qml
         qml/components/FocusModeDialog.qml

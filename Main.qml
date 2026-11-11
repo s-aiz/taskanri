@@ -68,10 +68,15 @@ ApplicationWindow {
                         width: 48
                         height: 48
                         text: Theme.currentName
-                        color: Theme.onBackground
+                        color: Qt.rgba(
+                            Theme.onBackground.r,
+                            Theme.onBackground.g,
+                            Theme.onBackground.b,
+                            0.5)
                         font.pixelSize: 11
+                        font.weight: Font.Medium
+                        font.letterSpacing: 2.5
                         verticalAlignment: Text.AlignVCenter
-                        elide: Text.ElideRight
                     }
                 }
             }

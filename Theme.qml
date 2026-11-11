@@ -14,7 +14,7 @@ QtObject {
         text: 文字色、主にsurfaceの上に置かれる
     */
     readonly property var palettes: ({
-        "default": {
+        defo: {
             primary: "#4B8B62",
             secondary: "#D6E0D8",
             accent: "#F59E0B",
@@ -79,14 +79,14 @@ QtObject {
             text: "#020B36"
         }
     })
-    readonly property var themeOrder: ["default", "omori", "kel", "snivy", "spring", "summer", "autumn", "winter"]
+    readonly property var themeOrder: ["defo", "omori", "kel", "snivy", "spring", "summer", "autumn", "winter"]
 
     property var settings: Settings {
         category: "Appearance"
-        property string themeName: "default"
+        property string themeName: "defo"
     }
 
-    readonly property string currentName: palettes[settings.themeName] ? settings.themeName : "default"
+    readonly property string currentName: palettes[settings.themeName] ? settings.themeName : "defo"
     readonly property var colors: palettes[currentName]
     readonly property string onPrimary: readableText(colors.primary)
     readonly property string onSecondary: readableText(colors.secondary)

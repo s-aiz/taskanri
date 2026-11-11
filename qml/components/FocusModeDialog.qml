@@ -29,6 +29,13 @@ BaseDialog {
         timer.start()
     }
 
+    function adjustDuration(delta) {
+        const nextValue = Math.max(durationSelector.from,
+                                   Math.min(durationSelector.to, durationSelector.value + delta))
+        durationSelector.value = nextValue
+        durationMinutes = durationSelector.value
+    }
+
     function formatTime(seconds) {
         var minutes = Math.floor(seconds / 60)
         var remainder = seconds % 60
@@ -84,6 +91,12 @@ BaseDialog {
                     color: Theme.colors.primary
                 }
             }
+            Rectangle {
+                width: 1
+                height: 12
+                color: "transparent"
+                // 吹き出しと衝突回避用スペース
+            }
 
             MotivationalCharacter {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -92,29 +105,71 @@ BaseDialog {
                 celebrating: root.sessionState === "completed"
             }
 
-            Basic.SpinBox {
-                id: durationSelector
+            Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: root.sessionState === "idle"
-                from: 1
-                to: 120
-                value: root.durationMinutes
-                editable: false
-                Accessible.name: "タイマー時間（分）"
-                onValueModified: root.durationMinutes = value
-                background: Rectangle {
-                    radius: 6
-                    color: Theme.colors.surface
-                    border.color: Theme.colors.secondary
-                    border.width: 1
+                spacing: 6
+
+                RepeatingButton {
+                    id: minusTenButton
+                    width: 54
+                    height: 40
+                    text: "-10"
+                    Accessible.name: "10分減らす"
+                    onRepeatTriggered: root.adjustDuration(-10)
                 }
-                contentItem: Text {
-                    text: durationSelector.value + " 分"
-                    color: Theme.colors.text
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    leftPadding: 8
-                    rightPadding: 8
+
+                Basic.SpinBox {
+                    id: durationSelector
+                    width: 140
+                    height: 40
+                    from: 1
+                    to: 180
+                    value: root.durationMinutes
+                    editable: false
+                    Accessible.name: "タイマー時間（分）"
+                    onValueModified: root.durationMinutes = value
+                    down.indicator: RepeatingButton {
+                        x: 0
+                        y: 0
+                        width: 36
+                        height: durationSelector.height
+                        text: "−"
+                        Accessible.name: "1分減らす"
+                        onRepeatTriggered: root.adjustDuration(-1)
+                    }
+                    up.indicator: RepeatingButton {
+                        x: durationSelector.width - width
+                        y: 0
+                        width: 36
+                        height: durationSelector.height
+                        text: "+"
+                        Accessible.name: "1分増やす"
+                        onRepeatTriggered: root.adjustDuration(1)
+                    }
+                    background: Rectangle {
+                        radius: 6
+                        color: Theme.colors.surface
+                        border.color: Theme.colors.secondary
+                        border.width: 1
+                    }
+                    contentItem: Text {
+                        text: durationSelector.value + " 分"
+                        color: Theme.colors.text
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 36
+                        rightPadding: 36
+                    }
+                }
+
+                RepeatingButton {
+                    id: plusTenButton
+                    width: 54
+                    height: 40
+                    text: "+10"
+                    Accessible.name: "10分増やす"
+                    onRepeatTriggered: root.adjustDuration(10)
                 }
             }
 

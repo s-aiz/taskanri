@@ -14,7 +14,7 @@ Item {
         anchors.fill: parent
         anchors.bottomMargin: 8
         radius: 12
-        color: Theme.colors.surface
+        color: Theme.white
         border.color: Theme.colors.secondary
         border.width: 1
 
@@ -38,7 +38,7 @@ Item {
         anchors.horizontalCenter: bubble.horizontalCenter
         y: bubble.y + bubble.height - 7
         rotation: 45
-        color: Theme.colors.surface
+        color: Theme.white
         border.color: Theme.colors.secondary
         border.width: 1
         z: -1
