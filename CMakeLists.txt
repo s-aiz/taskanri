@@ -53,6 +53,7 @@ qt_add_qml_module(apptaskanri
         qml/components/MotivationalCharacter.qml
         qml/components/CharacterSpeechBubble.qml
         qml/components/CompletionEffects.qml
+        qml/components/SleepingPetCharacter.qml
         RESOURCES
             qml/assets/icons/delete.svg
             qml/assets/icons/edit.svg
@@ -65,6 +66,7 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/export.svg
             qml/assets/icons/import.svg
             qml/assets/icons/kokeko.svg
+            qml/assets/icons/sleepflat.svg
             qml/assets/effects/confetti.svg
 )
 
