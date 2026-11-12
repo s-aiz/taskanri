@@ -49,6 +49,7 @@ ApplicationWindow {
             }
 
             Item {
+                id: themeArea
                 width: 156
                 height: parent.height
 
@@ -80,7 +81,17 @@ ApplicationWindow {
                     }
                 }
             }
-            SleepingPetCharacter {}
+            Item {
+                id: petArea
+                width: Math.max(0, parent.width - addButton.width - importButton.width
+                                - exportButton.width - themeArea.width - topActions.spacing * 4)
+                height: parent.height
+
+                PetCharacter {
+                    id: pet
+                    anchors.fill: parent
+                }
+            }
         }
 
         Text {

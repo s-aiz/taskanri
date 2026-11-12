@@ -1,0 +1,127 @@
+import QtQuick
+
+Item {
+    id: root
+
+    property string petState: "sleep"
+    property real characterX: Math.max(0, width - characterImage.width)
+    property bool facingLeft: false
+    property int frameIndex: 0
+    property real verticalScale: 1
+    readonly property real maximumX: Math.max(0, width - characterImage.width)
+    readonly property real characterLeft: characterImage.x
+    readonly property real characterTop: characterImage.y
+
+    function sourceForState() {
+        switch (petState) {
+        case "drowsy":
+            return frameIndex === 0
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.svg"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/awakeflat.svg"
+        case "walk":
+            return frameIndex === 0
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/stand.svg"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/step.svg"
+        case "watch":
+            return frameIndex === 0
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/stand.svg"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/watch.svg"
+        default:
+            return "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.svg"
+        }
+    }
+
+    onPetStateChanged: {
+        frameIndex = 0
+        characterX = maximumX
+        facingLeft = petState === "walk"
+        if (petState === "walk")
+            walkCycle.restart()
+    }
+
+    onMaximumXChanged: {
+        if (characterX > maximumX)
+            characterX = maximumX
+    }
+
+    Image {
+        id: characterImage
+        x: root.characterX
+        y: 0
+        width: 160
+        height: parent.height
+        fillMode: Image.PreserveAspectFit
+        source: root.sourceForState()
+        transform: Scale {
+            origin.x: characterImage.width / 2
+            origin.y: characterImage.height
+            xScale: root.facingLeft ? -1 : 1
+            yScale: root.petState === "sleep" ? root.verticalScale : 1
+        }
+    }
+
+    SequentialAnimation on verticalScale {
+        running: root.petState === "sleep"
+        loops: Animation.Infinite
+
+        NumberAnimation {
+            to: 1.03
+            duration: 2300
+            easing.type: Easing.InQuad
+        }
+        NumberAnimation {
+            to: 1.0
+            duration: 2300
+            easing.type: Easing.OutBounce
+        }
+    }
+
+    Timer {
+        interval: root.petState === "walk" ? 450 : 850
+        repeat: true
+        running: root.petState === "drowsy"
+                 || root.petState === "walk"
+                 || root.petState === "watch"
+        onTriggered: root.frameIndex = 1 - root.frameIndex
+    }
+
+    SequentialAnimation {
+        id: walkCycle
+        running: root.petState === "walk"
+        loops: Animation.Infinite
+
+        NumberAnimation {
+            target: root
+            property: "characterX"
+            to: 0
+            duration: 7000
+            easing.type: Easing.InOutQuad
+        }
+        PropertyAction {
+            target: root
+            property: "facingLeft"
+            value: true
+        }
+        NumberAnimation {
+            target: root
+            property: "characterX"
+            to: root.maximumX
+            duration: 7000
+            easing.type: Easing.InOutQuad
+        }
+        PropertyAction {
+            target: root
+            property: "facingLeft"
+            value: false
+        }
+    }
+
+    onWidthChanged: {
+        if (petState === "walk") {
+            if (characterX > maximumX)
+                characterX = maximumX
+            facingLeft = false
+            walkCycle.restart()
+        }
+    }
+}
