@@ -21,11 +21,12 @@ ApplicationWindow {
         Row {
             id: topActions
             width: parent.width
-            height: 48
+            height: 96
             spacing: 8
 
             IconButton {
                 id: addButton
+                anchors.verticalCenter: parent.verticalCenter
                 Accessible.name: "タスク追加"
                 ToolTip.text: "タスク追加"
                 iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/add.svg"
@@ -34,6 +35,7 @@ ApplicationWindow {
 
             IconButton {
                 id: importButton
+                anchors.verticalCenter: parent.verticalCenter
                 Accessible.name: "タスクのインポート"
                 ToolTip.text: "タスクのインポート"
                 iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/import.svg"
@@ -42,6 +44,7 @@ ApplicationWindow {
 
             IconButton {
                 id: exportButton
+                anchors.verticalCenter: parent.verticalCenter
                 Accessible.name: "タスクのエクスポート"
                 ToolTip.text: "タスクのエクスポート"
                 iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/export.svg"
