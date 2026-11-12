@@ -3,6 +3,8 @@ import QtQuick
 Item {
     id: root
 
+    signal petClicked()
+
     property string petState: "sleep"
     property real characterX: Math.max(0, width - characterImage.width)
     property bool facingLeft: false
@@ -24,8 +26,8 @@ Item {
                     : "qrc:/qt/qml/taskanri/qml/assets/icons/step.svg"
         case "watch":
             return frameIndex === 0
-                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/stand.svg"
-                    : "qrc:/qt/qml/taskanri/qml/assets/icons/watch.svg"
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/watch.svg"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/stand.svg"
         default:
             return "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.svg"
         }
@@ -33,10 +35,10 @@ Item {
 
     onPetStateChanged: {
         frameIndex = 0
-        characterX = maximumX
-        facingLeft = petState === "walk"
-        if (petState === "walk")
+        if (petState === "walk") {
+            facingLeft = false
             walkCycle.restart()
+        }
     }
 
     onMaximumXChanged: {
@@ -58,6 +60,11 @@ Item {
             xScale: root.facingLeft ? -1 : 1
             yScale: root.petState === "sleep" ? root.verticalScale : 1
         }
+
+        TapHandler {
+            acceptedButtons: Qt.LeftButton
+            onTapped: root.petClicked()
+        }
     }
 
     SequentialAnimation on verticalScale {
@@ -65,7 +72,7 @@ Item {
         loops: Animation.Infinite
 
         NumberAnimation {
-            to: 1.03
+            to: 1.04
             duration: 2300
             easing.type: Easing.InQuad
         }
