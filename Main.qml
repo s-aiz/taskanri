@@ -342,6 +342,25 @@ ApplicationWindow {
             spacing: 1
             model: taskVM.model
 
+            ScrollBar.vertical: Basic.ScrollBar {
+                id: taskScrollBar
+                width: 8
+                policy: ScrollBar.AsNeeded
+                hoverEnabled: true
+
+                background: Item {}
+
+                contentItem: Rectangle {
+                    radius: width / 2
+                    color: Theme.colors.primary
+                    opacity: taskScrollBar.hovered ? 0.78 : 0.38
+
+                    Behavior on opacity {
+                        NumberAnimation { duration: 160 }
+                    }
+                }
+            }
+
             delegate: TaskItem {
                 width: ListView.view.width
 
