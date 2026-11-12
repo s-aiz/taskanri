@@ -8,15 +8,12 @@ Item {
     property string drowsyDestination: "walk"
 
     function handlePetClick() {
+        idleTimer.restart()
         if (petState === "sleep") {
-            drowsyDestination = "walk"
-            petState = "drowsy"
-            stateTimer.restart()
-            idleTimer.restart()
+            beginDrowsy("walk")
         } else if (petState === "walk") {
             petState = "watch"
             stateTimer.restart()
-            idleTimer.restart()
         }
     }
 
@@ -48,7 +45,7 @@ Item {
 
     Timer {
         id: idleTimer
-        interval: 180000
+        interval: 300000
         repeat: false
         onTriggered: {
             if (root.petState === "walk")
