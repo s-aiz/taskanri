@@ -8,13 +8,14 @@ Item {
     property string drowsyDestination: "walk"
     property double stateDeadline: 0
 
-    function startStateTimer() {
-        stateDeadline = Date.now() + stateDuration
-        stateTimer.interval = stateDuration
+    function startStateTimer(duration) {
+        stateDeadline = Date.now() + duration
+        stateTimer.interval = duration
         stateTimer.restart()
     }
 
-    readonly property int stateDuration: 5000
+    readonly property int transitionDuration: 5000
+    readonly property int foodDuration: 7000
 
     function handlePetClick() {
         idleTimer.restart()
@@ -22,17 +23,25 @@ Item {
             beginDrowsy("walk")
         } else if (petState === "walk") {
             petState = "watch"
-            startStateTimer()
+            startStateTimer(transitionDuration)
         }
     }
 
     function beginDrowsy(destination) {
         drowsyDestination = destination
         petState = "drowsy"
-        startStateTimer()
+        startStateTimer(transitionDuration)
     }
 
-    height: 48
+    function handleTaskCompleted() {
+        idleTimer.restart()
+        if (petState === "walk" || petState === "watch") {
+            petState = "food"
+            startStateTimer(foodDuration)
+        }
+    }
+
+    height: 96
     PetSprite {
         id: petSprite
         anchors.fill: parent
@@ -42,7 +51,7 @@ Item {
 
     Timer {
         id: stateTimer
-        interval: root.stateDuration
+        interval: root.transitionDuration
         repeat: false
         onTriggered: {
             const remainingTime = root.stateDeadline - Date.now()
@@ -55,6 +64,8 @@ Item {
             if (root.petState === "drowsy") {
                 root.petState = root.drowsyDestination
             } else if (root.petState === "watch") {
+                root.petState = "walk"
+            } else if (root.petState === "food") {
                 root.petState = "walk"
             }
         }
@@ -70,30 +81,12 @@ Item {
         }
     }
 
-    Text {
-        id: sleepText
+    PetStatusText {
+        id: statusText
         x: Math.max(0, petSprite.characterLeft - width)
         y: petSprite.characterTop
-        text: "Zzz..."
-        color: Theme.colors.text
-        visible: root.petState === "sleep"
-        horizontalAlignment: Text.AlignRight
-        verticalAlignment: Text.AlignTop
-
-        SequentialAnimation on opacity {
-            running: root.petState === "sleep"
-            loops: Animation.Infinite
-
-            NumberAnimation {
-                to: 0
-                duration: 2300
-                easing.type: Easing.InOutQuad
-            }
-            NumberAnimation {
-                to: 1
-                duration: 2300
-                easing.type: Easing.InOutQuad
-            }
-        }
+        text: root.petState === "sleep" ? "Zzz..." : "♪"
+        visible: root.petState === "sleep" || root.petState === "food"
+        animated: root.petState === "sleep"
     }
 }

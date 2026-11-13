@@ -375,7 +375,11 @@ ApplicationWindow {
                     appWindow.pendingDeleteTaskId = taskId
                     deleteconfirmdlg.open()
                 }
-                onCompletionToggled: (id, isCompleted) => taskVM.setTaskCompleted(id, isCompleted)
+                onCompletionToggled: (id, isCompleted) => {
+                    taskVM.setTaskCompleted(id, isCompleted)
+                    if (isCompleted)
+                        pet.handleTaskCompleted()
+                }
 
                 onEditClicked: {
                     taskVM.startEdit(taskId)

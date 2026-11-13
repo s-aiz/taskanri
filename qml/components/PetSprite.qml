@@ -7,7 +7,7 @@ Item {
 
     property string petState: "sleep"
     property real characterX: Math.max(0, width - characterImage.width)
-    property bool facingLeft: false
+    property bool facingRight: false
     property int frameIndex: 0
     property real verticalScale: 1
     readonly property real maximumX: Math.max(0, width - characterImage.width)
@@ -28,6 +28,10 @@ Item {
             return frameIndex === 0
                     ? "qrc:/qt/qml/taskanri/qml/assets/icons/watch.svg"
                     : "qrc:/qt/qml/taskanri/qml/assets/icons/stand.svg"
+        case "food":
+            return frameIndex === 0
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/food1.svg"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/food2.svg"
         default:
             return "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.svg"
         }
@@ -36,7 +40,7 @@ Item {
     onPetStateChanged: {
         frameIndex = 0
         if (petState === "walk") {
-            facingLeft = false
+            facingRight = false
             walkCycle.restart()
         }
     }
@@ -50,14 +54,14 @@ Item {
         id: characterImage
         x: root.characterX
         y: 0
-        width: 160
+        width: parent.height * 2.3
         height: parent.height
         fillMode: Image.PreserveAspectFit
         source: root.sourceForState()
         transform: Scale {
             origin.x: characterImage.width / 2
             origin.y: characterImage.height
-            xScale: root.facingLeft ? -1 : 1
+            xScale: root.facingRight ? -1 : 1
             yScale: root.petState === "sleep" ? root.verticalScale : 1
         }
 
@@ -84,11 +88,12 @@ Item {
     }
 
     Timer {
-        interval: root.petState === "walk" ? 450 : 850
+        interval: root.petState === "food" ? 300 : root.petState === "walk" ? 450 : 850
         repeat: true
         running: root.petState === "drowsy"
                  || root.petState === "walk"
                  || root.petState === "watch"
+                 || root.petState === "food"
         onTriggered: root.frameIndex = 1 - root.frameIndex
     }
 
@@ -106,7 +111,7 @@ Item {
         }
         PropertyAction {
             target: root
-            property: "facingLeft"
+            property: "facingRight"
             value: true
         }
         NumberAnimation {
@@ -118,7 +123,7 @@ Item {
         }
         PropertyAction {
             target: root
-            property: "facingLeft"
+            property: "facingRight"
             value: false
         }
     }
@@ -127,7 +132,7 @@ Item {
         if (petState === "walk") {
             if (characterX > maximumX)
                 characterX = maximumX
-            facingLeft = false
+            facingRight = false
             walkCycle.restart()
         }
     }

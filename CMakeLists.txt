@@ -55,6 +55,7 @@ qt_add_qml_module(apptaskanri
         qml/components/CompletionEffects.qml
         qml/components/PetCharacter.qml
         qml/components/PetSprite.qml
+        qml/components/PetStatusText.qml
         RESOURCES
             qml/assets/icons/delete.svg
             qml/assets/icons/edit.svg
@@ -72,6 +73,8 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/stand.svg
             qml/assets/icons/step.svg
             qml/assets/icons/watch.svg
+            qml/assets/icons/food1.svg
+            qml/assets/icons/food2.svg
             qml/assets/effects/confetti.svg
 )
 
