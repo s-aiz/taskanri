@@ -6,6 +6,15 @@ Item {
 
     property string petState: "sleep"
     property string drowsyDestination: "walk"
+    property double stateDeadline: 0
+
+    function startStateTimer() {
+        stateDeadline = Date.now() + stateDuration
+        stateTimer.interval = stateDuration
+        stateTimer.restart()
+    }
+
+    readonly property int stateDuration: 5000
 
     function handlePetClick() {
         idleTimer.restart()
@@ -13,14 +22,14 @@ Item {
             beginDrowsy("walk")
         } else if (petState === "walk") {
             petState = "watch"
-            stateTimer.restart()
+            startStateTimer()
         }
     }
 
     function beginDrowsy(destination) {
         drowsyDestination = destination
         petState = "drowsy"
-        stateTimer.restart()
+        startStateTimer()
     }
 
     height: 48
@@ -33,13 +42,21 @@ Item {
 
     Timer {
         id: stateTimer
-        interval: 5000
+        interval: root.stateDuration
         repeat: false
         onTriggered: {
-            if (root.petState === "drowsy")
+            const remainingTime = root.stateDeadline - Date.now()
+            if (remainingTime > 0) {
+                interval = remainingTime
+                restart()
+                return
+            }
+
+            if (root.petState === "drowsy") {
                 root.petState = root.drowsyDestination
-            else if (root.petState === "watch")
+            } else if (root.petState === "watch") {
                 root.petState = "walk"
+            }
         }
     }
 
