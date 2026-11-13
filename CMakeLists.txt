@@ -77,6 +77,8 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/watch.svg
             qml/assets/icons/food1.svg
             qml/assets/icons/food2.svg
+            qml/assets/icons/prejump.svg
+            qml/assets/icons/jump.svg
             qml/assets/effects/confetti.svg
 )
 

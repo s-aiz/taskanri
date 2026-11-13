@@ -4,9 +4,11 @@ Item {
     id: root
 
     signal petClicked()
+    signal jumpAnimationFinished()
 
     property string petState: "sleep"
     property real characterX: Math.max(0, width - characterImage.width)
+    property real jumpOffset: 0
     property bool facingRight: false
     property int frameIndex: 0
     property real verticalScale: 1
@@ -32,6 +34,10 @@ Item {
             return frameIndex === 0
                     ? "qrc:/qt/qml/taskanri/qml/assets/icons/food1.svg"
                     : "qrc:/qt/qml/taskanri/qml/assets/icons/food2.svg"
+        case "prejump":
+            return "qrc:/qt/qml/taskanri/qml/assets/icons/prejump.svg"
+        case "jump":
+            return "qrc:/qt/qml/taskanri/qml/assets/icons/jump.svg"
         default:
             return "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.svg"
         }
@@ -53,7 +59,7 @@ Item {
     Image {
         id: characterImage
         x: root.characterX
-        y: 0
+        y: root.jumpOffset
         width: parent.height * 2.3
         height: parent.height
         fillMode: Image.PreserveAspectFit
@@ -69,6 +75,30 @@ Item {
             acceptedButtons: Qt.LeftButton
             onTapped: root.petClicked()
         }
+    }
+
+    SequentialAnimation {
+        id: jumpAnimation
+        running: root.petState === "jump"
+
+        NumberAnimation {
+            target: root
+            property: "jumpOffset"
+            to: -characterImage.height * 5
+            duration: 1100
+            easing.type: Easing.OutQuad
+        }
+        PauseAnimation {
+            duration: 200
+        }
+        NumberAnimation {
+            target: root
+            property: "jumpOffset"
+            to: 0
+            duration: 1100
+            easing.type: Easing.OutBounce
+        }
+        onFinished: root.jumpAnimationFinished()
     }
 
     SequentialAnimation on verticalScale {

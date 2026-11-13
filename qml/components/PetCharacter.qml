@@ -7,20 +7,24 @@ Item {
     property string petState: "sleep"
     property string drowsyDestination: "walk"
     property double stateDeadline: 0
+    property string prejumpDestination: "jump"
 
-    function startStateTimer(duration) {
+    function startStateTimer(duration, destination) {
         stateDeadline = Date.now() + duration
+        if (destination !== undefined)
+            prejumpDestination = destination
         stateTimer.interval = duration
         stateTimer.restart()
     }
 
     readonly property int transitionDuration: 5000
     readonly property int foodDuration: 7000
+    readonly property int prejumpDuration: 1000
 
     function handlePetClick() {
         idleTimer.restart()
         if (petState === "sleep") {
-            beginDrowsy("walk")
+            beginDrowsy("prejump")
         } else if (petState === "walk") {
             petState = "watch"
             startStateTimer(transitionDuration)
@@ -31,6 +35,16 @@ Item {
         drowsyDestination = destination
         petState = "drowsy"
         startStateTimer(transitionDuration)
+    }
+
+    function enterPrejump(destination) {
+        prejumpDestination = destination
+        petState = "prejump"
+        startStateTimer(prejumpDuration, destination)
+    }
+
+    function finishJump() {
+        enterPrejump("walk")
     }
 
     function handleTaskCompleted() {
@@ -47,6 +61,7 @@ Item {
         anchors.fill: parent
         petState: root.petState
         onPetClicked: root.handlePetClick()
+        onJumpAnimationFinished: root.finishJump()
     }
 
     Timer {
@@ -62,11 +77,16 @@ Item {
             }
 
             if (root.petState === "drowsy") {
-                root.petState = root.drowsyDestination
+                if (root.drowsyDestination === "prejump")
+                    root.enterPrejump("jump")
+                else
+                    root.petState = root.drowsyDestination
             } else if (root.petState === "watch") {
                 root.petState = "walk"
             } else if (root.petState === "food") {
                 root.petState = "walk"
+            } else if (root.petState === "prejump") {
+                root.petState = root.prejumpDestination
             }
         }
     }
