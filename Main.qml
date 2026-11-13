@@ -34,60 +34,20 @@ ApplicationWindow {
             }
 
             IconButton {
-                id: importButton
+                id: settingsButton
                 anchors.verticalCenter: parent.verticalCenter
-                Accessible.name: "タスクのインポート"
-                ToolTip.text: "タスクのインポート"
-                iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/import.svg"
-                onClicked: importConfirmDialog.open()
+                Accessible.name: "設定"
+                ToolTip.text: "設定"
+                iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/gear.svg"
+                onClicked: settingsDialog.open()
             }
 
-            IconButton {
-                id: exportButton
-                anchors.verticalCenter: parent.verticalCenter
-                Accessible.name: "タスクのエクスポート"
-                ToolTip.text: "タスクのエクスポート"
-                iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/export.svg"
-                onClicked: exportConfirmDialog.open()
-            }
 
-            Item {
-                id: themeArea
-                width: 156
-                height: parent.height
 
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
-
-                    IconButton {
-                        id: themeButton
-                        Accessible.name: "テーマ変更"
-                        ToolTip.text: "テーマ変更"
-                        iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/palette.svg"
-                        onClicked: Theme.nextTheme()
-                    }
-
-                    Text {
-                        width: 48
-                        height: 48
-                        text: Theme.currentName
-                        color: Qt.rgba(
-                            Theme.onBackground.r,
-                            Theme.onBackground.g,
-                            Theme.onBackground.b,
-                            0.5)
-                        font.pixelSize: 11
-                        font.weight: Font.Medium
-                        font.letterSpacing: 2.5
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                }
-            }
             Item {
                 id: petArea
-                width: Math.max(0, parent.width - addButton.width - importButton.width
-                                - exportButton.width - themeArea.width - topActions.spacing * 4)
+                width: Math.max(0, parent.width - addButton.width - settingsButton.width
+                                - topActions.spacing * 3)
                 height: parent.height
 
                 PetCharacter {
@@ -412,6 +372,14 @@ ApplicationWindow {
 
     FocusModeDialog {
         id: focusModeDialog
+    }
+
+    SettingsDialog {
+        id: settingsDialog
+
+        onImportRequested: importConfirmDialog.open()
+        onExportRequested: exportConfirmDialog.open()
+        onThemeChangeRequested: Theme.nextTheme()
     }
 
     ConfirmDialog {
