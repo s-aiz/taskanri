@@ -81,6 +81,8 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/step.png
             qml/assets/icons/watch.png
             qml/assets/effects/confetti.svg
+            qml/assets/fonts/MPLUS1p-Regular.ttf
+            qml/assets/fonts/OFL.txt
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

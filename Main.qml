@@ -6,12 +6,22 @@ import taskanri
 ApplicationWindow {
     id: appWindow
 
+    font.family: mPlus1pFont.status === FontLoader.Ready ? mPlus1pFont.name : "sans-serif"
     visible: true
     width: 600
     height: 480
     title: "タスク管理"
     property int pendingDeleteTaskId: -1
     color: Theme.colors.background
+
+    FontLoader {
+        id: mPlus1pFont
+        source: "qrc:/qt/qml/taskanri/qml/assets/fonts/MPLUS1p-Regular.ttf"
+        onStatusChanged: {
+            if (status === FontLoader.Error)
+                console.error("Failed to load the bundled M PLUS 1p font")
+        }
+    }
 
     Column {
         anchors.fill: parent
