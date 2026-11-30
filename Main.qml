@@ -398,11 +398,7 @@ ApplicationWindow {
         messageText: "タスクをインポートしますか？"
         onConfirmed: {
             Qt.callLater(function() {
-                if (taskVM.importTasks()) {
-                    messageDialog.title = importConfirmDialog.title
-                    messageDialog.messageText = "タスクを取り込みました"
-                    messageDialog.open()
-                }
+                taskVM.importTasks()
             })
         }
     }
@@ -415,10 +411,22 @@ ApplicationWindow {
             Qt.callLater(function() {
                 if (taskVM.exportTasks()) {
                     messageDialog.title = exportConfirmDialog.title
-                    messageDialog.messageText = "tasks.json にタスクを出力しました"
+                    messageDialog.messageText = "オーケー、やっとくわ。一応ファイル確認しとき"
                     messageDialog.open()
                 }
             })
+        }
+    }
+
+    Connections {
+        target: taskVM
+        function onImportFinished(success) {
+            if (!success)
+                return
+
+            messageDialog.title = importConfirmDialog.title
+            messageDialog.messageText = "タスクを取り込みました"
+            messageDialog.open()
         }
     }
 

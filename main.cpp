@@ -1,5 +1,5 @@
 #include <cstdlib>
-#include <QGuiApplication>
+#include <QApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
@@ -7,7 +7,7 @@
 
 int main(int argc, char *argv[])
 {
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv);
     app.setOrganizationName("Taskanri");
     app.setOrganizationDomain("com.taskanri.app");
     app.setApplicationName("Taskanri");

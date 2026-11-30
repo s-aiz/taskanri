@@ -1,4 +1,5 @@
 #pragma once
+#include <QByteArray>
 #include <QObject>
 #include <QVariantList>
 #include "../model/TaskFilterProxyModel.h"
@@ -6,6 +7,8 @@
 #include "../repository/TaskRepository.h"
 #include "../service/ExportService.h"
 #include "../service/ImportService.h"
+
+class TaskFileAccess;
 
 class TaskViewModel : public QObject
 {
@@ -36,7 +39,7 @@ public:
     TaskFilterProxyModel* model();
 
     Q_INVOKABLE bool addTask(QString title, QString deadline, int priority);
-    Q_INVOKABLE bool importTasks();
+    Q_INVOKABLE void importTasks();
     Q_INVOKABLE bool exportTasks();
     Q_INVOKABLE void deleteTask(int id);
     Q_INVOKABLE void setTaskCompleted(int id, bool completed);
@@ -55,13 +58,16 @@ public:
 
 signals:
     void errorMessageChanged();
+    void importFinished(bool success);
 
 private:
+    void handleImportData(const QByteArray &data);
     void setErrorMessage(const QString &message);
 
     TaskRepository m_repository;
     ExportService m_exportService;
     ImportService m_importService;
+    TaskFileAccess *m_fileAccess = nullptr;
     TaskListModel m_model;
     TaskFilterProxyModel m_filteredModel;
     int m_editingTaskId = -1;

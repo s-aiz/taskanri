@@ -4,7 +4,7 @@ project(taskanri VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Sql)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Sql Widgets)
 
 qt_standard_project_setup()
 
@@ -22,6 +22,7 @@ qt_add_executable(apptaskanri
     src/service/ExportService.cpp
     src/service/ImportService.cpp
     src/service/TaskJsonCodec.cpp
+    src/service/TaskFileAccess.h
     src/model/Task.h
     src/model/TaskListModel.h
     src/model/TaskFilterProxyModel.h
@@ -31,6 +32,12 @@ qt_add_executable(apptaskanri
     src/service/ImportService.h
     src/service/TaskJsonCodec.h
 )
+
+if(EMSCRIPTEN)
+    target_sources(apptaskanri PRIVATE src/service/TaskFileAccessWasm.cpp)
+else()
+    target_sources(apptaskanri PRIVATE src/service/TaskFileAccessNative.cpp)
+endif()
 
 set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
@@ -97,7 +104,7 @@ set_target_properties(apptaskanri PROPERTIES
 )
 
 target_link_libraries(apptaskanri
-    PRIVATE Qt6::Quick Qt6::Sql
+    PRIVATE Qt6::Quick Qt6::Sql Qt6::Widgets
 )
 
 include(GNUInstallDirs)

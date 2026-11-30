@@ -1,9 +1,18 @@
 #include "TaskViewModel.h"
+#include "../service/TaskFileAccess.h"
 #include <QVariantMap>
 
 TaskViewModel::TaskViewModel(QObject *parent)
     : QObject(parent)
 {
+    m_fileAccess = createTaskFileAccess(this);
+    connect(m_fileAccess, &TaskFileAccess::importDataReady,
+            this, &TaskViewModel::handleImportData);
+    connect(m_fileAccess, &TaskFileAccess::importFailed, this, [this](const QString &error) {
+        setErrorMessage(error);
+        emit importFinished(false);
+    });
+
     m_filteredModel.setSourceModel(&m_model);
 
     bool isNewDatabase = false;
@@ -62,28 +71,39 @@ bool TaskViewModel::addTask(QString title, QString deadline, int priority) {
 bool TaskViewModel::exportTasks() {
     QList<Task> tasks;
     QString error;
-    if (!m_repository.loadTasks(tasks, &error)
-        || !m_exportService.exportTasks(tasks, &error)) {
+    if (!m_repository.loadTasks(tasks, &error)) {
+        setErrorMessage(error);
+        return false;
+    }
+    const QByteArray data = m_exportService.exportTasks(tasks);
+    const TaskFileAccess::ExportResult result = m_fileAccess->saveExport(data, "tasks.json", &error);
+    if (result == TaskFileAccess::ExportResult::Failed) {
         setErrorMessage(error);
         return false;
     }
     setErrorMessage(QString());
-    return true;
+    return result == TaskFileAccess::ExportResult::Saved;
 }
 
-bool TaskViewModel::importTasks() {
+void TaskViewModel::importTasks() {
+    setErrorMessage(QString());
+    m_fileAccess->requestImport();
+}
+
+void TaskViewModel::handleImportData(const QByteArray &data) {
     QList<Task> tasks;
     QString error;
-    if (!m_importService.importTasks(tasks, &error)
+    if (!m_importService.importTasks(data, tasks, &error)
         || !m_repository.replaceTasks(tasks, &error)) {
         setErrorMessage(error);
-        return false;
+        emit importFinished(false);
+        return;
     }
 
     m_model.replaceTasks(tasks);
     m_model.sortTasks(m_sortOrder, m_sortAscending);
     setErrorMessage(QString());
-    return true;
+    emit importFinished(true);
 }
 
 void TaskViewModel::deleteTask(int id) {
