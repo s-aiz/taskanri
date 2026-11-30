@@ -20,26 +20,26 @@ Item {
         switch (petState) {
         case "drowsy":
             return frameIndex === 0
-                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.svg"
-                    : "qrc:/qt/qml/taskanri/qml/assets/icons/awakeflat.svg"
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.png"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/awakeflat.png"
         case "walk":
             return frameIndex === 0
-                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/stand.svg"
-                    : "qrc:/qt/qml/taskanri/qml/assets/icons/step.svg"
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/stand.png"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/step.png"
         case "watch":
             return frameIndex === 0
-                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/watch.svg"
-                    : "qrc:/qt/qml/taskanri/qml/assets/icons/stand.svg"
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/watch.png"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/stand.png"
         case "food":
             return frameIndex === 0
-                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/food1.svg"
-                    : "qrc:/qt/qml/taskanri/qml/assets/icons/food2.svg"
+                    ? "qrc:/qt/qml/taskanri/qml/assets/icons/food1.png"
+                    : "qrc:/qt/qml/taskanri/qml/assets/icons/food2.png"
         case "prejump":
-            return "qrc:/qt/qml/taskanri/qml/assets/icons/prejump.svg"
+            return "qrc:/qt/qml/taskanri/qml/assets/icons/prejump.png"
         case "jump":
-            return "qrc:/qt/qml/taskanri/qml/assets/icons/jump.svg"
+            return "qrc:/qt/qml/taskanri/qml/assets/icons/jump.png"
         default:
-            return "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.svg"
+            return "qrc:/qt/qml/taskanri/qml/assets/icons/sleepflat.png"
         }
     }
 

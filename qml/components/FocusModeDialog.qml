@@ -100,7 +100,7 @@ BaseDialog {
 
             MotivationalCharacter {
                 anchors.horizontalCenter: parent.horizontalCenter
-                imageSource: "qrc:/qt/qml/taskanri/qml/assets/icons/kokeko.svg"
+                imageSource: "qrc:/qt/qml/taskanri/qml/assets/icons/kokeko.png"
                 bouncing: root.sessionState === "running" || root.sessionState === "completed"
                 celebrating: root.sessionState === "completed"
             }

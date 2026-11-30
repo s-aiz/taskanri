@@ -70,15 +70,16 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/export.svg
             qml/assets/icons/import.svg
             qml/assets/icons/kokeko.svg
-            qml/assets/icons/sleepflat.svg
-            qml/assets/icons/awakeflat.svg
-            qml/assets/icons/stand.svg
-            qml/assets/icons/step.svg
-            qml/assets/icons/watch.svg
-            qml/assets/icons/food1.svg
-            qml/assets/icons/food2.svg
-            qml/assets/icons/prejump.svg
-            qml/assets/icons/jump.svg
+            qml/assets/icons/awakeflat.png
+            qml/assets/icons/food1.png
+            qml/assets/icons/food2.png
+            qml/assets/icons/jump.png
+            qml/assets/icons/kokeko.png
+            qml/assets/icons/prejump.png
+            qml/assets/icons/sleepflat.png
+            qml/assets/icons/stand.png
+            qml/assets/icons/step.png
+            qml/assets/icons/watch.png
             qml/assets/effects/confetti.svg
 )
 
