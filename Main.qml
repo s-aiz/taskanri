@@ -11,6 +11,7 @@ ApplicationWindow {
     width: 600
     height: 480
     title: "タスク管理"
+    property bool compactLayout: width < 560
     property int pendingDeleteTaskId: -1
     color: Theme.colors.background
 
@@ -82,7 +83,7 @@ ApplicationWindow {
             id: sortControls
             property bool ascending: true
             width: parent.width
-            height: controlsRow.implicitHeight + 12
+            height: controlsFlow.implicitHeight + 12
 
             Rectangle {
                 anchors.fill: parent
@@ -92,156 +93,171 @@ ApplicationWindow {
                 border.width: 1
             }
 
-            Row {
-                id: controlsRow
+            Flow {
+                id: controlsFlow
                 anchors.left: parent.left
                 anchors.leftMargin: 10
+                anchors.right: parent.right
+                anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
 
-                Item {
-                    width: 24
-                    height: sortBox.height
-                    Accessible.name: "並び順"
+                Row {
+                    id: sortGroup
+                    spacing: 8
 
-                    Image {
-                        anchors.centerIn: parent
-                        width: 18
-                        height: 18
-                        sourceSize: Qt.size(36, 36)
-                        source: "qrc:/qt/qml/taskanri/qml/assets/icons/sort.svg"
-                        fillMode: Image.PreserveAspectFit
-                    }
-                }
+                    Item {
+                        width: 24
+                        height: sortBox.height
+                        Accessible.name: "並び順"
 
-                Basic.ComboBox {
-                    id: sortBox
-                    width: 160
-                    height: 40
-                    model: taskVM.sortOptions
-                    textRole: "label"
-                    valueRole: "value"
-                    currentIndex: 0
-                    hoverEnabled: true
-                    background: Rectangle {
-                        radius: 6
-                        color: sortBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
-                        border.color: Theme.colors.secondary
-                        border.width: 1
-                    }
-                    contentItem: Text {
-                        leftPadding: 10
-                        rightPadding: sortBox.indicator.width + sortBox.spacing
-                        text: sortBox.displayText
-                        color: Theme.colors.text
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    delegate: Basic.ItemDelegate {
-                        id: sortOption
-                        width: sortBox.width
-                        highlighted: sortBox.highlightedIndex === index
-                        contentItem: Text {
-                            text: modelData.label
-                            color: Theme.colors.text
-                            elide: Text.ElideRight
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        background: Rectangle {
-                               color: sortOption.highlighted || sortOption.hovered
-                                   ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
-                        }
-                    }
-                    onActivated: taskVM.sortTasks(currentValue, sortControls.ascending)
-                }
-
-                Basic.Button {
-                    id: sortDirectionButton
-                    width: 40
-                    height: 40
-                    Accessible.name: sortControls.ascending ? "昇順" : "降順"
-                    Accessible.description: "ソート方向を切り替え"
-                    contentItem: Item {
                         Image {
                             anchors.centerIn: parent
                             width: 18
                             height: 18
                             sourceSize: Qt.size(36, 36)
-                            source: "qrc:/qt/qml/taskanri/qml/assets/icons/arrows.svg"
+                            source: "qrc:/qt/qml/taskanri/qml/assets/icons/sort.svg"
                             fillMode: Image.PreserveAspectFit
                         }
                     }
-                    background: Rectangle {
-                        radius: 8
-                        color: sortDirectionButton.down ? Qt.darker(Theme.colors.surface, 1.2)
-                            : sortDirectionButton.hovered ? Qt.darker(Theme.colors.surface, 1.05) : "transparent"
-                    }
-                    onClicked: {
-                        sortControls.ascending = !sortControls.ascending
-                        taskVM.sortTasks(sortBox.currentValue, sortControls.ascending)
-                    }
-                }
 
-                Item {
-                    width: 24
-                    height: filterBox.height
-                    Accessible.name: "表示フィルター"
-
-                    Image {
-                        anchors.centerIn: parent
-                        width: 18
-                        height: 18
-                        sourceSize: Qt.size(36, 36)
-                        source: "qrc:/qt/qml/taskanri/qml/assets/icons/filter.svg"
-                        fillMode: Image.PreserveAspectFit
-                    }
-                }
-
-                Basic.ComboBox {
-                    id: filterBox
-                    width: 136
-                    height: 40
-                    model: taskVM.filterOptions
-                    textRole: "label"
-                    valueRole: "value"
-                    hoverEnabled: true
-                    background: Rectangle {
-                        radius: 6
-                        color: filterBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
-                        border.color: Theme.colors.secondary
-                        border.width: 1
-                    }
-                    contentItem: Text {
-                        leftPadding: 10
-                        rightPadding: filterBox.indicator.width + filterBox.spacing
-                        text: filterBox.displayText
-                        color: Theme.colors.text
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    delegate: Basic.ItemDelegate {
-                        id: filterOption
-                        width: filterBox.width
-                        highlighted: filterBox.highlightedIndex === index
+                    Basic.ComboBox {
+                        id: sortBox
+                        width: appWindow.compactLayout
+                               ? Math.max(96, Math.min(160, controlsFlow.width - 80)) : 160
+                        height: 40
+                        model: taskVM.sortOptions
+                        textRole: "label"
+                        valueRole: "value"
+                        currentIndex: 0
+                        hoverEnabled: true
+                        background: Rectangle {
+                            radius: 6
+                            color: sortBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                            border.color: Theme.colors.secondary
+                            border.width: 1
+                        }
                         contentItem: Text {
-                            text: modelData.label
+                            leftPadding: 10
+                            rightPadding: sortBox.indicator.width + sortBox.spacing
+                            text: sortBox.displayText
                             color: Theme.colors.text
-                            elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
+                        delegate: Basic.ItemDelegate {
+                            id: sortOption
+                            width: sortBox.width
+                            highlighted: sortBox.highlightedIndex === index
+                            contentItem: Text {
+                                text: modelData.label
+                                color: Theme.colors.text
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            background: Rectangle {
+                                color: sortOption.highlighted || sortOption.hovered
+                                       ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                            }
+                        }
+                        onActivated: taskVM.sortTasks(currentValue, sortControls.ascending)
+                    }
+
+                    Basic.Button {
+                        id: sortDirectionButton
+                        width: 40
+                        height: 40
+                        Accessible.name: sortControls.ascending ? "昇順" : "降順"
+                        Accessible.description: "ソート方向を切り替え"
+                        contentItem: Item {
+                            Image {
+                                anchors.centerIn: parent
+                                width: 18
+                                height: 18
+                                sourceSize: Qt.size(36, 36)
+                                source: "qrc:/qt/qml/taskanri/qml/assets/icons/arrows.svg"
+                                fillMode: Image.PreserveAspectFit
+                            }
+                        }
                         background: Rectangle {
-                               color: filterOption.highlighted || filterOption.hovered
-                                   ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                            radius: 8
+                            color: sortDirectionButton.down ? Qt.darker(Theme.colors.surface, 1.2)
+                                   : sortDirectionButton.hovered
+                                     ? Qt.darker(Theme.colors.surface, 1.05) : "transparent"
+                        }
+                        onClicked: {
+                            sortControls.ascending = !sortControls.ascending
+                            taskVM.sortTasks(sortBox.currentValue, sortControls.ascending)
                         }
                     }
-                    onActivated: taskVM.setFilterMode(currentValue)
                 }
 
+                Row {
+                    id: filterGroup
+                    spacing: 8
+
+                    Item {
+                        width: 24
+                        height: filterBox.height
+                        Accessible.name: "表示フィルター"
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: 18
+                            height: 18
+                            sourceSize: Qt.size(36, 36)
+                            source: "qrc:/qt/qml/taskanri/qml/assets/icons/filter.svg"
+                            fillMode: Image.PreserveAspectFit
+                        }
+                    }
+
+                    Basic.ComboBox {
+                        id: filterBox
+                        width: appWindow.compactLayout
+                               ? Math.max(120, controlsFlow.width - 32) : 136
+                        height: 40
+                        model: taskVM.filterOptions
+                        textRole: "label"
+                        valueRole: "value"
+                        hoverEnabled: true
+                        background: Rectangle {
+                            radius: 6
+                            color: filterBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                            border.color: Theme.colors.secondary
+                            border.width: 1
+                        }
+                        contentItem: Text {
+                            leftPadding: 10
+                            rightPadding: filterBox.indicator.width + filterBox.spacing
+                            text: filterBox.displayText
+                            color: Theme.colors.text
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        delegate: Basic.ItemDelegate {
+                            id: filterOption
+                            width: filterBox.width
+                            highlighted: filterBox.highlightedIndex === index
+                            contentItem: Text {
+                                text: modelData.label
+                                color: Theme.colors.text
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            background: Rectangle {
+                                color: filterOption.highlighted || filterOption.hovered
+                                       ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                            }
+                        }
+                        onActivated: taskVM.setFilterMode(currentValue)
+                    }
+                }
             }
         }
 
         Rectangle {
             id: tableHeader
             width: parent.width
-            height: 38
+            height: appWindow.compactLayout ? 0 : 38
+            visible: !appWindow.compactLayout
             color: Theme.colors.secondary
 
             Row {
@@ -251,16 +267,7 @@ ApplicationWindow {
                 spacing: 6
 
                 Text {
-                    width: 36
-                    height: parent.height
-                    text: "ID"
-                    font.bold: true
-                    color: Theme.onSecondary
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                Text {
-                    width: parent.width - 390
+                    width: parent.width - 348
                     height: parent.height
                     text: "タスク"
                     font.bold: true
@@ -358,6 +365,7 @@ ApplicationWindow {
                     submitdlg.openEdit(taskVM.editingTitle(), taskVM.editingDeadline(), taskVM.editingPriority())
                 }
                 onFocusModeRequested: (taskTitle) => focusModeDialog.openForTask(taskTitle)
+                compactLayout: appWindow.compactLayout
             }
         }
     }
