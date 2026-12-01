@@ -11,6 +11,11 @@
 
 - タスク永続化はRepository経由、JSONの変換は `TaskJsonCodec`、インポート／エクスポート処理は各Serviceに分ける。
 - 保存形式・ファイル操作・画面操作の責務を混在させず、将来の機能追加に備えるため。
+- ファイルアクセスは `TaskFileAccess` のプラットフォーム別実装に閉じ込める。通常版は `QFileDialog` と `QSaveFile`、WebAssembly版はQtのブラウザー向けファイルAPIを利用し、JSON変換やViewModelに環境依存処理を広げない。
+- 通常版のファイル選択にはQtのネイティブダイアログを使い、独自のファイル選択UIを実装しない。保存操作は成功・キャンセル・失敗を区別し、キャンセルをエラーや成功通知として扱わない。
+- 通常版で `QFileDialog` を利用するため、アプリケーションは `QApplication` を使用しQt Widgetsへリンクする。
+- WebAssembly版では既存のSQLiteデータベースを維持し、その `QStandardPaths::AppDataLocation` をIDBFS経由でIndexedDBへ保存する。Repositoryを開く前にIndexedDBから復元し、DB更新後に非同期で同期する。ファイル交換用APIとは別の永続化サービスにし、同期エラーは画面に通知する。
+- ブラウザー内データは同一オリジン・同一ブラウザープロファイルに限定される。サイトデータの消去やブラウザーの保存領域削除に備え、JSONエクスポートを手動バックアップとして維持する。端末間同期はこの方式の対象外。
 
 ### 3. ペット状態と描画の分離
 

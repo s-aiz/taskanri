@@ -23,6 +23,7 @@ qt_add_executable(apptaskanri
     src/service/ImportService.cpp
     src/service/TaskJsonCodec.cpp
     src/service/TaskFileAccess.h
+    src/service/TaskDatabasePersistence.h
     src/model/Task.h
     src/model/TaskListModel.h
     src/model/TaskFilterProxyModel.h
@@ -35,8 +36,12 @@ qt_add_executable(apptaskanri
 
 if(EMSCRIPTEN)
     target_sources(apptaskanri PRIVATE src/service/TaskFileAccessWasm.cpp)
+    target_sources(apptaskanri PRIVATE src/service/TaskDatabasePersistenceWasm.cpp)
+    target_link_libraries(apptaskanri PRIVATE "-lidbfs.js")
+    target_link_options(apptaskanri PRIVATE "-sFORCE_FILESYSTEM")
 else()
     target_sources(apptaskanri PRIVATE src/service/TaskFileAccessNative.cpp)
+    target_sources(apptaskanri PRIVATE src/service/TaskDatabasePersistenceNative.cpp)
 endif()
 
 set_source_files_properties(Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -64,6 +69,7 @@ qt_add_qml_module(apptaskanri
         qml/components/PetSprite.qml
         qml/components/PetStatusText.qml
         qml/components/SettingsDialog.qml
+        qml/components/StorageStartupError.qml
         RESOURCES
             qml/assets/icons/delete.svg
             qml/assets/icons/edit.svg

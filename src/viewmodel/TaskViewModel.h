@@ -9,12 +9,14 @@
 #include "../service/ImportService.h"
 
 class TaskFileAccess;
+class TaskDatabasePersistence;
 
 class TaskViewModel : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(TaskFilterProxyModel* model READ model CONSTANT)
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY errorMessageChanged)
+    Q_PROPERTY(bool persistencePending READ persistencePending NOTIFY persistencePendingChanged)
     Q_PROPERTY(QVariantList sortOptions READ sortOptions CONSTANT)
     Q_PROPERTY(QVariantList filterOptions READ filterOptions CONSTANT)
 
@@ -34,7 +36,7 @@ public:
     };
     Q_ENUM(FilterMode)
 
-    explicit TaskViewModel(QObject *parent = nullptr);
+    explicit TaskViewModel(TaskDatabasePersistence &databasePersistence, QObject *parent = nullptr);
 
     TaskFilterProxyModel* model();
 
@@ -53,25 +55,30 @@ public:
     Q_INVOKABLE QString editingDeadline() const;
     Q_INVOKABLE int editingPriority() const;
     QString errorMessage() const;
+    bool persistencePending() const;
     QVariantList sortOptions() const;
     QVariantList filterOptions() const;
 
 signals:
     void errorMessageChanged();
+    void persistencePendingChanged();
     void importFinished(bool success);
 
 private:
     void handleImportData(const QByteArray &data);
     void setErrorMessage(const QString &message);
+    void setPersistencePending(bool pending);
 
     TaskRepository m_repository;
     ExportService m_exportService;
     ImportService m_importService;
     TaskFileAccess *m_fileAccess = nullptr;
+    TaskDatabasePersistence &m_databasePersistence;
     TaskListModel m_model;
     TaskFilterProxyModel m_filteredModel;
     int m_editingTaskId = -1;
     TaskListModel::SortOrder m_sortOrder = TaskListModel::DeadlineOrder;
     bool m_sortAscending = true;
     QString m_errorMessage;
+    bool m_persistencePending = false;
 };

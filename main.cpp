@@ -1,8 +1,11 @@
 #include <cstdlib>
 #include <QApplication>
+#include <QCoreApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <memory>
 
+#include "src/service/TaskDatabasePersistence.h"
 #include "src/viewmodel/TaskViewModel.h"
 
 int main(int argc, char *argv[])
@@ -12,15 +15,33 @@ int main(int argc, char *argv[])
     app.setOrganizationDomain("com.taskanri.app");
     app.setApplicationName("Taskanri");
 
-    TaskViewModel vm;
-
+    std::unique_ptr<TaskViewModel> vm;
     QQmlApplicationEngine engine;
-    engine.rootContext()->setContextProperty("taskVM", &vm);
+    TaskDatabasePersistence *databasePersistence = createTaskDatabasePersistence(&app);
+    bool startupFailed = false;
+    bool eventLoopRunning = false;
+    QObject::connect(databasePersistence, &TaskDatabasePersistence::initialized,
+                     &app, [&](bool success, const QString &error) {
+        if (success) {
+            vm = std::make_unique<TaskViewModel>(*databasePersistence);
+            engine.rootContext()->setContextProperty("taskVM", vm.get());
+            engine.loadFromModule("taskanri", "Main");
+        } else {
+            engine.rootContext()->setContextProperty("startupStorageError", error);
+            engine.loadFromModule("taskanri", "StorageStartupError");
+        }
 
-    engine.loadFromModule("taskanri", "Main");
-    if (engine.rootObjects().isEmpty()) {
+        if (engine.rootObjects().isEmpty()) {
+            startupFailed = true;
+            if (eventLoopRunning)
+                QCoreApplication::exit(EXIT_FAILURE);
+        }
+    });
+
+    databasePersistence->initialize();
+    if (startupFailed)
         return EXIT_FAILURE;
-    }
 
+    eventLoopRunning = true;
     return app.exec();
 }

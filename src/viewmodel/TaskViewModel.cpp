@@ -1,9 +1,11 @@
 #include "TaskViewModel.h"
 #include "../service/TaskFileAccess.h"
+#include "../service/TaskDatabasePersistence.h"
 #include <QVariantMap>
 
-TaskViewModel::TaskViewModel(QObject *parent)
+TaskViewModel::TaskViewModel(TaskDatabasePersistence &databasePersistence, QObject *parent)
     : QObject(parent)
+    , m_databasePersistence(databasePersistence)
 {
     m_fileAccess = createTaskFileAccess(this);
     connect(m_fileAccess, &TaskFileAccess::importDataReady,
@@ -12,6 +14,15 @@ TaskViewModel::TaskViewModel(QObject *parent)
         setErrorMessage(error);
         emit importFinished(false);
     });
+    connect(&m_databasePersistence, &TaskDatabasePersistence::syncStarted,
+            this, [this]() { setPersistencePending(true); });
+    connect(&m_databasePersistence, &TaskDatabasePersistence::syncFinished,
+            this, [this](bool success, const QString &error) {
+                setPersistencePending(false);
+                if (!success) {
+                    setErrorMessage(QStringLiteral("ブラウザー内への保存に失敗しました: %1").arg(error));
+                }
+            });
 
     m_filteredModel.setSourceModel(&m_model);
 
@@ -45,6 +56,7 @@ TaskViewModel::TaskViewModel(QObject *parent)
         m_model.addTask(task);
     }
     m_model.sortTasks(m_sortOrder, m_sortAscending);
+    m_databasePersistence.sync();
 }
 
 TaskFilterProxyModel* TaskViewModel::model() {
@@ -65,6 +77,7 @@ bool TaskViewModel::addTask(QString title, QString deadline, int priority) {
     m_model.addTask(task);
     m_model.sortTasks(m_sortOrder, m_sortAscending);
     setErrorMessage(QString());
+    m_databasePersistence.sync();
     return true;
 }
 
@@ -103,6 +116,7 @@ void TaskViewModel::handleImportData(const QByteArray &data) {
     m_model.replaceTasks(tasks);
     m_model.sortTasks(m_sortOrder, m_sortAscending);
     setErrorMessage(QString());
+    m_databasePersistence.sync();
     emit importFinished(true);
 }
 
@@ -114,6 +128,7 @@ void TaskViewModel::deleteTask(int id) {
     }
     m_model.removeTask(id);
     setErrorMessage(QString());
+    m_databasePersistence.sync();
 }
 
 void TaskViewModel::setTaskCompleted(int id, bool completed) {
@@ -129,6 +144,7 @@ void TaskViewModel::setTaskCompleted(int id, bool completed) {
             }
             m_model.updateTask(task);
             setErrorMessage(QString());
+            m_databasePersistence.sync();
             return;
         }
     }
@@ -229,11 +245,22 @@ bool TaskViewModel::applyEdit(QString title, QString deadline, int priority) {
     m_model.sortTasks(m_sortOrder, m_sortAscending);
     m_editingTaskId = -1;
     setErrorMessage(QString());
+    m_databasePersistence.sync();
     return true;
 }
 
 QString TaskViewModel::errorMessage() const {
     return m_errorMessage;
+}
+
+bool TaskViewModel::persistencePending() const {
+    return m_persistencePending;
+}
+
+void TaskViewModel::setPersistencePending(bool pending) {
+    if (m_persistencePending == pending) return;
+    m_persistencePending = pending;
+    emit persistencePendingChanged();
 }
 
 QVariantList TaskViewModel::sortOptions() const {
