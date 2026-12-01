@@ -1,5 +1,5 @@
 // Increment the cache version when the published app files change.
-const CACHE_NAME = "apptaskanri-pwa-v1";
+const CACHE_NAME = "apptaskanri-pwa-v2";
 const APP_SHELL = [
     "./",
     "./index.html",
