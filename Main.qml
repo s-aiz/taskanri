@@ -71,9 +71,7 @@ ApplicationWindow {
         Text {
             id: errorLabel
             width: parent.width
-            text: taskVM.errorMessage.length > 0
-                  ? taskVM.errorMessage
-                  : taskVM.persistencePending ? "ブラウザー内に保存中…" : ""
+            text: taskVM.errorMessage
             color: Theme.colors.text
             wrapMode: Text.Wrap
             visible: text.length > 0

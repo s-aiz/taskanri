@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QHash>
 #include <QSortFilterProxyModel>
 
 class TaskFilterProxyModel : public QSortFilterProxyModel
@@ -22,4 +23,5 @@ protected:
 
 private:
     FilterMode m_filterMode = AllTasks;
+    mutable QHash<int, bool> m_filterAcceptance;
 };
