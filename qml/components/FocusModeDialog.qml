@@ -13,7 +13,7 @@ BaseDialog {
     readonly property real remainingFraction: durationSeconds > 0
                                                ? remainingSeconds / durationSeconds : 0
 
-    width: 440
+    width: Math.min(440, parent.width - 24)
     title: "タスク消化モード"
 
     function openForTask(title) {
@@ -57,7 +57,7 @@ BaseDialog {
     }
 
     contentItem: Item {
-        implicitWidth: 380
+        implicitWidth: contentColumn.implicitWidth
         implicitHeight: contentColumn.implicitHeight
 
         CompletionEffects {
@@ -74,6 +74,7 @@ BaseDialog {
 
             CharacterSpeechBubble {
                 anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(380, parent.width)
                 text: root.speechForState()
             }
 
@@ -121,7 +122,10 @@ BaseDialog {
 
                 Basic.SpinBox {
                     id: durationSelector
-                    width: 140
+                    width: Math.min(140, Math.max(0, contentColumn.width
+                                                  - minusTenButton.width
+                                                  - plusTenButton.width
+                                                  - parent.spacing * 2))
                     height: 40
                     from: 1
                     to: 180

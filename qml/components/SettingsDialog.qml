@@ -6,7 +6,7 @@ BaseDialog {
     id: root
 
     title: "設定"
-    width: 420
+    width: Math.min(420, parent.width - 24)
 
     signal importRequested
     signal exportRequested
