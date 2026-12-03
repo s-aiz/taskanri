@@ -87,16 +87,75 @@ BaseDialog {
             placeholderText: "タスク名"
             color: Theme.colors.text
             placeholderTextColor: Theme.colors.text
+            property bool composingSnapshotValid: false
+            property string textBeforeComposition: ""
+            property int cursorBeforeComposition: 0
+            property string lastPreeditText: ""
+            property bool restoringComposition: false
+
+            // TEMPORARY WASM IME workaround: Qt WASM can remove existing text
+            // while composing. Keep the last stable text/cursor and rebuild it
+            // with the committed preedit when composition ends.
+
             background: Rectangle {
                 radius: 6
                 color: Theme.white
                 border.color: input.activeFocus ? Theme.colors.primary : Theme.colors.secondary
                 border.width: 1
             }
-            onTextChanged: {
-                dlg.text = text
-                dlg.errorMessage = ""
+
+            function saveStableInputState() {
+                if (!inputMethodComposing && !composingSnapshotValid) {
+                    textBeforeComposition = text
+                    cursorBeforeComposition = cursorPosition
+                }
             }
+            function restoreCompositionText() {
+                if (!composingSnapshotValid || lastPreeditText.length === 0)
+                    return
+
+                const prefix = textBeforeComposition.slice(0, cursorBeforeComposition)
+                const suffix = textBeforeComposition.slice(cursorBeforeComposition)
+                const restoredText = prefix + lastPreeditText + suffix
+                restoringComposition = true
+                text = restoredText
+                cursorPosition = prefix.length + lastPreeditText.length
+                textBeforeComposition = restoredText
+                cursorBeforeComposition = cursorPosition
+                restoringComposition = false
+                composingSnapshotValid = false
+                lastPreeditText = ""
+            }
+
+            onTextChanged: {
+                if (!inputMethodComposing && !restoringComposition)
+                    dlg.errorMessage = ""
+                saveStableInputState()
+            }
+            onPreeditTextChanged: {
+                if (preeditText.length > 0) {
+                    if (!composingSnapshotValid) {
+                        composingSnapshotValid = true
+                        lastPreeditText = ""
+                    }
+                    lastPreeditText = preeditText
+                }
+            }
+            onInputMethodComposingChanged: {
+                if (inputMethodComposing) {
+                    if (!composingSnapshotValid) {
+                        textBeforeComposition = text
+                        cursorBeforeComposition = cursorPosition
+                        composingSnapshotValid = true
+                    }
+                } else if (composingSnapshotValid) {
+                    Qt.callLater(restoreCompositionText)
+                }
+            }
+            onCursorPositionChanged: saveStableInputState()
+            onSelectionStartChanged: saveStableInputState()
+            onSelectionEndChanged: saveStableInputState()
+            onActiveFocusChanged: saveStableInputState()
         }
 
         Row {
@@ -213,6 +272,14 @@ BaseDialog {
                 id: cancelButton
                 text: "Cancel"
                 onClicked: {
+                    input.restoringComposition = true
+                    input.text = dlg.text
+                    input.cursorPosition = input.text.length
+                    input.composingSnapshotValid = false
+                    input.lastPreeditText = ""
+                    input.textBeforeComposition = dlg.text
+                    input.cursorBeforeComposition = input.text.length
+                    input.restoringComposition = false
                     dlg.close()
                 }
             }
