@@ -82,7 +82,6 @@ BaseDialog {
 
         Basic.TextField {
             id: input
-            text: dlg.text
             width: parent.width
             height: 44
             placeholderText: "タスク名"
@@ -94,7 +93,10 @@ BaseDialog {
                 border.color: input.activeFocus ? Theme.colors.primary : Theme.colors.secondary
                 border.width: 1
             }
-            onTextChanged: dlg.errorMessage = ""
+            onTextChanged: {
+                dlg.text = text
+                dlg.errorMessage = ""
+            }
         }
 
         Row {
