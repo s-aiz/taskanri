@@ -1,0 +1,6 @@
+build/*
+tools/*
+.vscode/*
+.qtcreator/*
+CMakeLists.txt.user
+taskanri.code-workspace
