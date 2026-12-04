@@ -34,6 +34,12 @@ qt_add_executable(apptaskanri
     src/service/TaskJsonCodec.h
 )
 
+if(WIN32 AND NOT EMSCRIPTEN)
+    set(APP_ICON_FILE "${CMAKE_CURRENT_SOURCE_DIR}/qml/assets/icons/kokeko.ico")
+    configure_file(windows_icon.rc.in windows_icon.rc @ONLY)
+    target_sources(apptaskanri PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/windows_icon.rc")
+endif()
+
 if(EMSCRIPTEN)
     target_sources(apptaskanri PRIVATE src/service/TaskFileAccessWasm.cpp)
     target_sources(apptaskanri PRIVATE src/service/TaskDatabasePersistenceWasm.cpp)
@@ -71,6 +77,7 @@ qt_add_qml_module(apptaskanri
         qml/components/SettingsDialog.qml
         qml/components/StorageStartupError.qml
         RESOURCES
+            qml/assets/icons/kokeko.ico
             qml/assets/icons/delete.svg
             qml/assets/icons/edit.svg
             qml/assets/icons/filter.svg

@@ -1,6 +1,7 @@
 #include <cstdlib>
 #include <QApplication>
 #include <QCoreApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <memory>
@@ -11,6 +12,8 @@
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    app.setWindowIcon(QIcon(QStringLiteral(
+        ":/qt/qml/taskanri/qml/assets/icons/kokeko.ico")));
     app.setOrganizationName("Taskanri");
     app.setOrganizationDomain("com.taskanri.app");
     app.setApplicationName("Taskanri");
