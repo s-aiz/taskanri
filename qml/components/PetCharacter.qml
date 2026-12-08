@@ -9,6 +9,19 @@ Item {
     property double stateDeadline: 0
     property string prejumpDestination: "jump"
 
+    function resetPet() {
+        stateTimer.stop()
+        idleTimer.stop()
+        petState = "sleep"
+        drowsyDestination = "walk"
+        prejumpDestination = "jump"
+        stateDeadline = 0
+        petSprite.characterX = petSprite.maximumX
+        petSprite.jumpOffset = 0
+        petSprite.facingRight = false
+        petSprite.verticalScale = 1
+    }
+
     function startStateTimer(duration, destination) {
         stateDeadline = Date.now() + duration
         if (destination !== undefined)

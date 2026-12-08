@@ -64,6 +64,11 @@ ApplicationWindow {
                 PetCharacter {
                     id: pet
                     anchors.fill: parent
+                    visible: Theme.settings.petEnabled
+                    onVisibleChanged: {
+                        if (visible)
+                            resetPet()
+                    }
                 }
             }
         }

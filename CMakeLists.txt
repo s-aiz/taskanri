@@ -88,6 +88,7 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/calendar.svg
             qml/assets/icons/arrows.svg
             qml/assets/icons/palette.svg
+            qml/assets/icons/bird.svg
             qml/assets/icons/gear.svg
             qml/assets/icons/export.svg
             qml/assets/icons/import.svg

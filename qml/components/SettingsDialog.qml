@@ -76,6 +76,13 @@ BaseDialog {
                         spacing: 8
                         IconButton {
                             anchors.verticalCenter: parent.verticalCenter
+                            Accessible.name: "ペット表示切替"
+                            ToolTip.text: "ペット表示切替"
+                            iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/bird.svg"
+                            onClicked: Theme.settings.petEnabled = !Theme.settings.petEnabled
+                        }
+                        IconButton {
+                            anchors.verticalCenter: parent.verticalCenter
                             Accessible.name: "テーマ変更"
                             ToolTip.text: "テーマ変更"
                             iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/palette.svg"

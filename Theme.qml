@@ -92,6 +92,7 @@ QtObject {
     property var settings: Settings {
         category: "Appearance"
         property string themeName: "defo"
+        property bool petEnabled: true
     }
 
     readonly property string currentName: palettes[settings.themeName] ? settings.themeName : "defo"
