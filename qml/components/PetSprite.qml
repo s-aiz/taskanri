@@ -45,10 +45,6 @@ Item {
 
     onPetStateChanged: {
         frameIndex = 0
-        if (petState === "walk") {
-            facingRight = false
-            walkCycle.restart()
-        }
     }
 
     onMaximumXChanged: {
@@ -132,6 +128,11 @@ Item {
         running: root.petState === "walk"
         loops: Animation.Infinite
 
+        PropertyAction {
+            target: root
+            property: "facingRight"
+            value: false
+        }
         NumberAnimation {
             target: root
             property: "characterX"
@@ -151,18 +152,12 @@ Item {
             duration: 7000
             easing.type: Easing.InOutQuad
         }
-        PropertyAction {
-            target: root
-            property: "facingRight"
-            value: false
-        }
     }
 
     onWidthChanged: {
         if (petState === "walk") {
             if (characterX > maximumX)
                 characterX = maximumX
-            facingRight = false
             walkCycle.restart()
         }
     }

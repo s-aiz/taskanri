@@ -131,7 +131,7 @@ ApplicationWindow {
                         hoverEnabled: true
                         background: Rectangle {
                             radius: 6
-                            color: sortBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                            color: sortBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
                             border.color: Theme.colors.secondary
                             border.width: 1
                         }
@@ -154,7 +154,7 @@ ApplicationWindow {
                             }
                             background: Rectangle {
                                 color: sortOption.highlighted || sortOption.hovered
-                                       ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                                       ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
                             }
                         }
                         onActivated: taskVM.sortTasks(currentValue, sortControls.ascending)
@@ -219,7 +219,7 @@ ApplicationWindow {
                         hoverEnabled: true
                         background: Rectangle {
                             radius: 6
-                            color: filterBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                            color: filterBox.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
                             border.color: Theme.colors.secondary
                             border.width: 1
                         }
@@ -242,7 +242,7 @@ ApplicationWindow {
                             }
                             background: Rectangle {
                                 color: filterOption.highlighted || filterOption.hovered
-                                       ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                                       ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
                             }
                         }
                         onActivated: taskVM.setFilterMode(currentValue)

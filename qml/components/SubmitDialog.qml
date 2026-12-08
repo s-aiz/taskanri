@@ -99,7 +99,7 @@ BaseDialog {
 
             background: Rectangle {
                 radius: 6
-                color: Theme.white
+                color: Theme.colors.surface
                 border.color: input.activeFocus ? Theme.colors.primary : Theme.colors.secondary
                 border.width: 1
             }
@@ -166,7 +166,7 @@ BaseDialog {
                 id: calendarButton
                 width: 44
                 height: 44
-                bgColor: Theme.white
+                bgColor: Theme.colors.surface
                 Accessible.name: "カレンダーから期限を選択"
                 contentItem: Item {
                     Image {
@@ -216,7 +216,7 @@ BaseDialog {
             }
             background: Rectangle {
                 radius: 6
-                color: priorityInput.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                color: priorityInput.hovered ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
                 border.color: Theme.colors.secondary
                 border.width: 1
             }
@@ -232,7 +232,7 @@ BaseDialog {
                 }
                 background: Rectangle {
                           color: priorityOption.highlighted || priorityOption.hovered
-                              ? Qt.darker(Theme.colors.surface, 1.05) : Theme.white
+                              ? Qt.darker(Theme.colors.surface, 1.05) : Theme.colors.surface
                 }
             }
         }

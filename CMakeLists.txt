@@ -79,7 +79,9 @@ qt_add_qml_module(apptaskanri
         RESOURCES
             qml/assets/icons/kokeko.ico
             qml/assets/icons/delete.svg
+            qml/assets/icons/delete-white.svg
             qml/assets/icons/edit.svg
+            qml/assets/icons/edit-white.svg
             qml/assets/icons/filter.svg
             qml/assets/icons/sort.svg
             qml/assets/icons/add.svg
@@ -90,6 +92,7 @@ qt_add_qml_module(apptaskanri
             qml/assets/icons/export.svg
             qml/assets/icons/import.svg
             qml/assets/icons/kokeko.svg
+            qml/assets/icons/kokeko-white.svg
             qml/assets/icons/awakeflat.png
             qml/assets/icons/food1.png
             qml/assets/icons/food2.png

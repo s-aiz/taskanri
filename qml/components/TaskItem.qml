@@ -26,6 +26,17 @@ Rectangle {
     property int celebrationTrigger: 0
     property real checkScale: 1
 
+    function iconSourceForBackground(blackIcon, whiteIcon, buttonHovered, buttonDown) {
+        var backgroundColor = root.color
+        if (buttonDown)
+            backgroundColor = Qt.darker(Theme.colors.surface, 1.2)
+        else if (buttonHovered)
+            backgroundColor = Qt.darker(Theme.colors.surface, 1.05)
+
+        return Theme.readableText(backgroundColor.toString()) === "#FFFFFF"
+                ? whiteIcon : blackIcon
+    }
+
     signal deleteClicked
     signal editClicked
     signal completionToggled(int id, bool isCompleted)
@@ -94,7 +105,7 @@ Rectangle {
             Layout.minimumHeight: root.compactLayout ? 36 : 44
             Layout.preferredHeight: root.compactLayout ? 36 : 44
             text: ["-", "★", "★★", "★★★"][priority]
-            color: priority > 0 ? Theme.colors.primary : Theme.colors.text
+            color: deadlineUrgent ? Theme.onAccent : Theme.colors.text
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -169,7 +180,10 @@ Rectangle {
                     height: 36
                     Accessible.name: "編集"
                     contentItem: Image {
-                        source: "../assets/icons/edit.svg"
+                        source: root.iconSourceForBackground(
+                                    "../assets/icons/edit.svg",
+                                    "../assets/icons/edit-white.svg",
+                                    editButton.hovered, editButton.down)
                         width: 18
                         height: 18
                         sourceSize: Qt.size(36, 36)
@@ -190,7 +204,10 @@ Rectangle {
                     height: 36
                     Accessible.name: "とにかくやれ！モード"
                     contentItem: Image {
-                        source: "../assets/icons/kokeko.svg"
+                        source: root.iconSourceForBackground(
+                                    "../assets/icons/kokeko.svg",
+                                    "../assets/icons/kokeko-white.svg",
+                                    focusModeButton.hovered, focusModeButton.down)
                         width: 18
                         height: 18
                         sourceSize: Qt.size(36, 36)
@@ -212,7 +229,10 @@ Rectangle {
                     height: 36
                     Accessible.name: "削除"
                     contentItem: Image {
-                        source: "../assets/icons/delete.svg"
+                        source: root.iconSourceForBackground(
+                                    "../assets/icons/delete.svg",
+                                    "../assets/icons/delete-white.svg",
+                                    deleteButton.hovered, deleteButton.down)
                         width: 18
                         height: 18
                         sourceSize: Qt.size(36, 36)

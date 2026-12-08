@@ -77,9 +77,17 @@ QtObject {
             background: "#E3E3FF",
             surface: "#D6FFFB",
             text: "#020B36"
+        },
+        night: {
+            primary: "#C3924F",
+            secondary: "#E2E2E2",
+            accent: "#E59A27",
+            background: "#03214A",
+            surface: "#D1A77F",
+            text: "#000000"
         }
     })
-    readonly property var themeOrder: ["defo", "omori", "kel", "snivy", "spring", "summer", "autumn", "winter"]
+    readonly property var themeOrder: ["defo", "omori", "kel", "snivy", "spring", "summer", "autumn", "winter", "night"]
 
     property var settings: Settings {
         category: "Appearance"
