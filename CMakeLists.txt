@@ -41,6 +41,7 @@ if(WIN32 AND NOT EMSCRIPTEN)
 endif()
 
 if(EMSCRIPTEN)
+    target_compile_definitions(apptaskanri PRIVATE TASKANRI_WASM_BUILD)
     target_sources(apptaskanri PRIVATE src/service/TaskFileAccessWasm.cpp)
     target_sources(apptaskanri PRIVATE src/service/TaskDatabasePersistenceWasm.cpp)
     target_link_libraries(apptaskanri PRIVATE "-lidbfs.js")

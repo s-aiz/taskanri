@@ -20,6 +20,11 @@ int main(int argc, char *argv[])
 
     std::unique_ptr<TaskViewModel> vm;
     QQmlApplicationEngine engine;
+#ifdef TASKANRI_WASM_BUILD
+    engine.rootContext()->setContextProperty("wasmBuild", true);
+#else
+    engine.rootContext()->setContextProperty("wasmBuild", false);
+#endif
     TaskDatabasePersistence *databasePersistence = createTaskDatabasePersistence(&app);
     bool startupFailed = false;
     bool eventLoopRunning = false;

@@ -128,12 +128,13 @@ BaseDialog {
             }
 
             onTextChanged: {
-                if (!inputMethodComposing && !restoringComposition)
+                if (!wasmBuild || (!inputMethodComposing && !restoringComposition))
                     dlg.errorMessage = ""
-                saveStableInputState()
+                if (wasmBuild)
+                    saveStableInputState()
             }
             onPreeditTextChanged: {
-                if (preeditText.length > 0) {
+                if (wasmBuild && preeditText.length > 0) {
                     if (!composingSnapshotValid) {
                         composingSnapshotValid = true
                         lastPreeditText = ""
@@ -142,6 +143,8 @@ BaseDialog {
                 }
             }
             onInputMethodComposingChanged: {
+                if (!wasmBuild)
+                    return
                 if (inputMethodComposing) {
                     if (!composingSnapshotValid) {
                         textBeforeComposition = text
@@ -152,10 +155,10 @@ BaseDialog {
                     Qt.callLater(restoreCompositionText)
                 }
             }
-            onCursorPositionChanged: saveStableInputState()
-            onSelectionStartChanged: saveStableInputState()
-            onSelectionEndChanged: saveStableInputState()
-            onActiveFocusChanged: saveStableInputState()
+            onCursorPositionChanged: if (wasmBuild) saveStableInputState()
+            onSelectionStartChanged: if (wasmBuild) saveStableInputState()
+            onSelectionEndChanged: if (wasmBuild) saveStableInputState()
+            onActiveFocusChanged: if (wasmBuild) saveStableInputState()
         }
 
         Row {
