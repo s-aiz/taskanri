@@ -25,6 +25,7 @@ Rectangle {
     }
     property int celebrationTrigger: 0
     property real checkScale: 1
+    property point celebrationOrigin: Qt.point(0, 0)
 
     function iconSourceForBackground(blackIcon, whiteIcon, buttonHovered, buttonDown) {
         var backgroundColor = root.color
@@ -154,6 +155,8 @@ Rectangle {
             onClicked: {
                 completionToggled(taskId, checked)
                 if (checked) {
+                    root.celebrationOrigin = checkBox.mapToItem(
+                                root, checkBox.width / 2, checkBox.height / 2)
                     root.celebrationTrigger += 1
                     root.checkScale = 1.32
                     celebrationTimer.restart()
@@ -263,23 +266,22 @@ Rectangle {
             delegate: Rectangle {
                 id: confetti
                 property real angle: index * 40 * Math.PI / 180
-                property point origin: checkBox.mapToItem(root, checkBox.width / 2, checkBox.height / 2)
                 property real distance: 24 + (index % 3) * 8
 
                 width: index % 3 === 0 ? 7 : 5
                 height: index % 3 === 0 ? 7 : 9
                 radius: index % 3 === 0 ? 4 : 1
                 color: ["#f97316", "#eab308", "#06b6d4", "#ec4899", "#84cc16"][index % 5]
-                x: origin.x - width / 2
-                y: origin.y - height / 2
+                x: root.celebrationOrigin.x - width / 2
+                y: root.celebrationOrigin.y - height / 2
                 opacity: 0
 
                 Connections {
                     target: root
                     function onCelebrationTriggerChanged() {
                         if (root.celebrationTrigger === 0) return
-                        confetti.x = confetti.origin.x - confetti.width / 2
-                        confetti.y = confetti.origin.y - confetti.height / 2
+                        confetti.x = root.celebrationOrigin.x - confetti.width / 2
+                        confetti.y = root.celebrationOrigin.y - confetti.height / 2
                         confetti.rotation = 0
                         confetti.opacity = 1
                         burst.restart()
@@ -292,14 +294,14 @@ Rectangle {
                     NumberAnimation {
                         target: confetti
                         property: "x"
-                        to: confetti.origin.x + Math.cos(confetti.angle) * confetti.distance - confetti.width / 2
+                        to: root.celebrationOrigin.x + Math.cos(confetti.angle) * confetti.distance - confetti.width / 2
                         duration: 520
                         easing.type: Easing.OutCubic
                     }
                     NumberAnimation {
                         target: confetti
                         property: "y"
-                        to: confetti.origin.y + Math.sin(confetti.angle) * confetti.distance - confetti.height / 2
+                        to: root.celebrationOrigin.y + Math.sin(confetti.angle) * confetti.distance - confetti.height / 2
                         duration: 520
                         easing.type: Easing.OutCubic
                     }
