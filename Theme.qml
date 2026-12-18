@@ -19,7 +19,7 @@ QtObject {
             secondary: "#D6E0D8",
             accent: "#F59E0B",
             background: "#E3F1E6",
-            surface: "#FFFFFF",
+            surface: "#F0F7E2",
             text: "#0F172A"
         },
         omori: {
@@ -57,9 +57,9 @@ QtObject {
         summer: {
             primary: "#FF8D00",
             secondary: "#007EA7",
-            accent: "#FFD166",
+            accent: "#FFFFFF",
             background: "#00A8E8",
-            surface: "#FFFFFF",
+            surface: "#FFD166",
             text: "#153243"
         },
         autumn: {
@@ -85,9 +85,25 @@ QtObject {
             background: "#03214A",
             surface: "#D1A77F",
             text: "#000000"
+        },
+        lobotomy: {
+            primary: "#FC3A3A",
+            secondary: "#A562AF",
+            accent: "#00AEDB",
+            background: "#D7C18E",
+            surface: "#E9E9E9",
+            text: "#161616"
+        },
+        wandahoi: {
+            primary: "#BB88EE",
+            secondary: "#FF66BB",
+            accent: "#33DD99",
+            background: "#FFBB00",
+            surface: "#EEFFFF",
+            text: "#000000"
         }
     })
-    readonly property var themeOrder: ["defo", "omori", "kel", "snivy", "spring", "summer", "autumn", "winter", "night"]
+    readonly property var themeOrder: ["defo", "omori", "kel", "snivy", "spring", "summer", "autumn", "winter", "night", "lobotomy", "wandahoi"]
 
     property var settings: Settings {
         category: "Appearance"
