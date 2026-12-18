@@ -336,6 +336,7 @@ ApplicationWindow {
                     radius: width / 2
                     color: Theme.colors.primary
                     opacity: taskScrollBar.hovered ? 0.78 : 0.38
+                    visible: taskScrollBar.size < 1.0
 
                     Behavior on opacity {
                         NumberAnimation { duration: 160 }
