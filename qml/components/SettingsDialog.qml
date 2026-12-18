@@ -10,7 +10,7 @@ BaseDialog {
 
     signal importRequested
     signal exportRequested
-    signal themeChangeRequested
+    signal themeSelectionRequested
 
     contentItem: Column {
         id: dialogContent
@@ -86,7 +86,7 @@ BaseDialog {
                             Accessible.name: "テーマ変更"
                             ToolTip.text: "テーマ変更"
                             iconSource: "qrc:/qt/qml/taskanri/qml/assets/icons/palette.svg"
-                            onClicked: root.themeChangeRequested()
+                            onClicked: root.themeSelectionRequested()
                         }
                         Text {
                             id: themeName

@@ -76,6 +76,7 @@ qt_add_qml_module(apptaskanri
         qml/components/PetSprite.qml
         qml/components/PetStatusText.qml
         qml/components/SettingsDialog.qml
+        qml/components/ThemeSelectionDialog.qml
         qml/components/StorageStartupError.qml
         RESOURCES
             qml/assets/icons/kokeko.ico

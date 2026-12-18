@@ -403,7 +403,11 @@ ApplicationWindow {
 
         onImportRequested: importConfirmDialog.open()
         onExportRequested: exportConfirmDialog.open()
-        onThemeChangeRequested: Theme.nextTheme()
+        onThemeSelectionRequested: themeSelectionDialog.open()
+    }
+
+    ThemeSelectionDialog {
+        id: themeSelectionDialog
     }
 
     ConfirmDialog {
